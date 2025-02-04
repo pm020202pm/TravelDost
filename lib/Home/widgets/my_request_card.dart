@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:travel_dost/Home/models/myRequestModel.dart';
 import '../../api.dart';
 import '../../misc_functions.dart';
-import '../../utils.dart';
 import '../pages/create_request_page.dart';
 
 class MyRequestCard extends StatefulWidget {
@@ -22,18 +21,18 @@ class _MyRequestCardState extends State<MyRequestCard> {
     Size screenSize = MediaQuery.of(context).size;
 
     if(widget.myRequestModel.request_id==-1 || isDeleted){
-      return InkWell(
-        onTap: (){
-          pushNavigator(context, const CreateRequestPage());
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: InkWell(
+          onTap: (){
+            pushNavigator(context, const CreateRequestPage());
+          },
           child: Container(
             alignment: Alignment.center,
-            width: 0.9*screenSize.width,
             height: 55,
             decoration: BoxDecoration(
-                color: Colors.grey[200]
+                color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(12)
             ),
             child: const Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -54,7 +53,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
         padding: const EdgeInsets.all(8),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(12),
           color: Colors.grey[200],
         ),
         child: Row(

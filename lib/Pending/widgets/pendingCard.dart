@@ -8,7 +8,6 @@ import '../../Components/button.dart';
 import 'package:http/http.dart' as http;
 
 import '../../api.dart';
-import '../../utils.dart';
 
 class PendingCard extends StatefulWidget {
   const PendingCard({super.key, required this.sentRequestModel});
@@ -21,29 +20,39 @@ class PendingCard extends StatefulWidget {
 class _PendingCardState extends State<PendingCard> {
 
   String status = 'pending';
+
+  @override
+  void initState() {
+    status=widget.sentRequestModel.requestStatus;
+    super.initState();
+  }
   @override
   Widget build(BuildContext context) {
+    if(status=='cancelled'){
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Container(
+          height: 50,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.shade400,
+                    blurRadius: 10,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 5.0),
+                  ),
+                ],
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(16)
+            ),
+            child: Text('This request is cancelled!', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade500),)
+        ),
+      );
+    }
     String time= formatTime12Hour(widget.sentRequestModel.time);
     String date= formatDate(widget.sentRequestModel.date);
     status = widget.sentRequestModel.requestStatus;
-    if(status=='cancelled'){
-      return Container(
-        height: 50,
-          decoration: BoxDecoration(
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.shade400,
-                  blurRadius: 10,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 5.0),
-                ),
-              ],
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(20)
-          ),
-          child: const Text('This request is cancelled!')
-      );
-    }
     return Padding(
         padding: const EdgeInsets.all(8),
         child: Container(
@@ -57,7 +66,7 @@ class _PendingCardState extends State<PendingCard> {
                   ),
                 ],
                 color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(20)
+                borderRadius: BorderRadius.circular(16)
             ),
             child: Padding(
               padding: const EdgeInsets.all(8.0),
@@ -67,7 +76,7 @@ class _PendingCardState extends State<PendingCard> {
                     height: 50,
                     width: 50,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(16),
                       color: Colors.grey[300],
                     ),
                   ),
@@ -90,11 +99,11 @@ class _PendingCardState extends State<PendingCard> {
                   ),
                   const Spacer(),
                   Button(
-                    buttonText: 'Cancel',
-                    textColor: Colors.red[700],
-                    buttonBgColor: Colors.red[100],
+                    buttonText: (status=='approved')? 'Accepted':'Cancel',
+                    textColor: (status=='approved')? Colors.green[700]:Colors.red[700],
+                    buttonBgColor: (status=='approved')? Colors.green[100]:Colors.red[100],
                     onPressed: () async {
-                      await cancelRequest(widget.sentRequestModel.requestId, savedUser.id, widget.sentRequestModel.receiverId);
+                      if(status!='approved') await cancelRequest(widget.sentRequestModel.requestId, savedUser.id, widget.sentRequestModel.receiverId);
                     },
                     height: 35, width: 70, borderRadius: 15,
                     splashColor: Colors.grey[300],
@@ -109,10 +118,6 @@ class _PendingCardState extends State<PendingCard> {
 
   Future<void> cancelRequest(int requestId, int senderId, int receiverId) async {
     String url = '$apiBaseUrl/cancelRequest';
-    print("@@@@");
-    print(requestId);
-    print(senderId);
-    print(receiverId);
     Map<String, dynamic> data = {
       'request_id' : requestId,
       'sender_id' : senderId,
@@ -129,7 +134,6 @@ class _PendingCardState extends State<PendingCard> {
       if(res.statusCode == 200){
         successSnackMsg('Request cancelled successfully');
         status='cancelled';
-        // pushReplacementNavigator(context, const DashboardPage());
       }
       else if(res.statusCode == 400){
         errorSnackMsg('Failed to cancel request');

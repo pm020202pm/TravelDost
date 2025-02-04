@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 class ImageCard extends StatelessWidget {
-  const ImageCard({Key? key, required this.height, required this.width, required this.radius, required this.imageProvider}) : super(key: key);
+  const ImageCard({super.key, required this.height, required this.width, required this.radius, required this.imageProvider});
   final double height;
   final double width;
   final double radius;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class MyDropdown extends StatefulWidget {
+  const MyDropdown({super.key});
+
   @override
   _MyDropdownState createState() => _MyDropdownState();
 }
@@ -32,7 +34,7 @@ class _MyDropdownState extends State<MyDropdown> {
                 ),
                   child: Image.asset('assets/$value.png')
               ),
-              SizedBox(height: 7,)
+              const SizedBox(height: 7,)
             ],
           ),
         );

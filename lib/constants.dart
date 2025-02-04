@@ -3,7 +3,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import 'package:travel_dost/UserModel.dart';
+import 'package:travel_dost/Login/models/UserModel.dart';
+import 'package:flutter/material.dart';
+
 late String userUid;
 late String userName;
 late String userImageUrl;
@@ -16,6 +18,15 @@ final List<String> pmam = ['AM', 'PM',];
 int selectedHour=0;
 int selectedMinute=0;
 int selectedPmAm=0;
+
+
+bool dark= false;
+
+Color whiteColor = const Color.fromRGBO(255, 255, 255,1);
+Color yellowColor = const Color.fromRGBO(235, 161, 45, 1);
+Color darkYellowColor = const Color.fromRGBO(200, 140, 45, 1);
+Color blueColor = const Color.fromRGBO(140, 223, 229,1);
+Color darkBlueColor = const Color.fromRGBO(31, 69, 107,1);
 
 /////formatting date
 String formatDateWithMonthInWords(DateTime date) {

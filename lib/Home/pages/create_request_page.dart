@@ -1,13 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart'as http;
-import 'package:intl/intl.dart';
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
 import 'package:travel_dost/misc_functions.dart';
-import 'package:travel_dost/utils.dart';
 import '../../Components/button.dart';
 import '../../Components/custom_textfield.dart';
-import '../../Components/scrollable_list.dart';
+import '../widgets/scrollable_list.dart';
 import '../../api.dart';
 import '../../constants.dart';
 

@@ -6,7 +6,7 @@ import 'package:travel_dost/Home/widgets/my_request_card.dart';
 import 'package:travel_dost/Home/models/myRequestModel.dart';
 import 'package:travel_dost/api.dart';
 import 'package:travel_dost/constants.dart';
-import '../../Components/top_bar.dart';
+import '../widgets/top_bar.dart';
 import 'package:http/http.dart' as http;
 
 class HomePage extends StatefulWidget {
@@ -22,7 +22,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     getMyCreatedRequest(savedUser.id);
-    getAllRequests();
+    getAllRequests(savedUser.id);
     super.initState();
   }
 
@@ -41,7 +41,6 @@ class _HomePageState extends State<HomePage> {
           MyRequestCard(myRequestModel: myRequestModel),
           const SizedBox(height: 20),
           const Text('Other\'s Request'),
-          const SizedBox(height: 0),
           Expanded(
             child: ListView.builder(
               itemCount: allRequests.length,
@@ -82,8 +81,8 @@ class _HomePageState extends State<HomePage> {
     setState(() {});
   }
 
-  Future<void> getAllRequests() async {
-    String url = '$apiBaseUrl/getRequests';
+  Future<void> getAllRequests(int userId) async {
+    String url = '$apiBaseUrl/getRequests/$userId';
     try{
       final res = await http.get(
           Uri.parse(url),

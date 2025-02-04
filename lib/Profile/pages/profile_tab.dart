@@ -1,16 +1,10 @@
-import 'dart:convert';
 
-// import 'package:cloud_firestore/cloud_firestore.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Login/pages/login_page.dart';
 import 'package:travel_dost/misc_functions.dart';
-import 'package:travel_dost/utils.dart';
 import '../../Components/button.dart';
-import '../../api.dart';
 import '../../constants.dart';
-import 'package:http/http.dart' as http;
 
 class AboutPage extends StatefulWidget {
   const AboutPage({Key? key}) : super(key: key);

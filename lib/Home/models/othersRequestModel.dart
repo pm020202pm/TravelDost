@@ -10,6 +10,7 @@ class OthersRequestModel{
   String toPlace;
   String message;
   String photoUrl;
+  String requestStatus;
   OthersRequestModel({
     required this.sender_id,
     required this.senderName,
@@ -20,7 +21,8 @@ class OthersRequestModel{
     required this.fromPlace,
     required this.toPlace,
     required this.message,
-    required this.photoUrl
+    required this.photoUrl,
+    required this.requestStatus
   });
 
   factory OthersRequestModel.fromJson(Map<String, dynamic> json){
@@ -34,7 +36,8 @@ class OthersRequestModel{
       fromPlace: json['from_place']??'from_place',
       toPlace: json['to_place']??'to_place',
       message: json['message']??'',
-      photoUrl: json['photo_url']??''
+      photoUrl: json['photo_url']??'',
+      requestStatus: json['request_status']??'none'
     );
   }
 }

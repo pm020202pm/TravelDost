@@ -7,7 +7,6 @@ import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import '../../Components/button.dart';
 import '../../api.dart';
-import '../../utils.dart';
 
 class UserCard extends StatefulWidget {
   const UserCard({super.key, required this.requestModel});
@@ -19,15 +18,18 @@ class UserCard extends StatefulWidget {
 class _UserCardState extends State<UserCard> {
   bool isExpanded=false;
   bool isRequestedLocal=false;
-  String requestStatus = 'None';
+  String requestStatus = 'none';
   @override
   void initState() {
+    requestStatus=widget.requestModel.requestStatus;
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     Size screenSize = MediaQuery.of(context).size;
+    int requestId= widget.requestModel.request_id;
+    int receiverId = widget.requestModel.sender_id;
     String date = formatDate(widget.requestModel.date);
     String time = formatTime12Hour(widget.requestModel.time);
     String senderName = widget.requestModel.senderName;
@@ -35,6 +37,7 @@ class _UserCardState extends State<UserCard> {
     String fromPlace = widget.requestModel.fromPlace;
     String toPlace = widget.requestModel.toPlace;
     String message = widget.requestModel.message;
+
 
     return Padding(
       padding: const EdgeInsets.all(8),
@@ -111,16 +114,16 @@ class _UserCardState extends State<UserCard> {
                               ],),
                             ],
                           ),
-                          if(requestStatus=='Accepted')
+                          if(requestStatus=='approved')
                             Button(
                               buttonText: 'Accepted',
                               textColor: Colors.green[700],
-                              buttonBgColor: Colors.green[200],
+                              buttonBgColor: Colors.green[100],
                               onPressed: (){},
                               height: 28, width: 90, borderRadius: 15,
                               splashColor: Colors.green[200],
                             )
-                          else if(requestStatus=='Denied')
+                          else if(requestStatus=='denied')
                             Button(
                               buttonText: 'Denied',
                               textColor: Colors.grey[700],
@@ -134,25 +137,25 @@ class _UserCardState extends State<UserCard> {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Button(
-                                  buttonText: (requestStatus=='Requested')? 'Requested' : 'Request',
-                                  textColor: (requestStatus=='Requested')? Colors.grey[700]: Colors.blue,
-                                  buttonBgColor:(requestStatus=='Requested')? Colors.grey[350] : Colors.blue[100],
+                                  buttonText: (requestStatus=='pending')? 'Requested' : 'Request',
+                                  textColor: (requestStatus=='pending')? Colors.grey[700]: Colors.blue,
+                                  buttonBgColor:(requestStatus=='pending')? Colors.grey[350] : Colors.blue[100],
                                   onPressed: () async {
-                                    if(requestStatus=='None')
+                                    if(requestStatus=='none')
                                     {
                                       sendRequest(widget.requestModel.request_id, savedUser.id);
                                     } else{}},
                                   height: 28, width: 80, borderRadius: 15,
-                                  splashColor: (requestStatus=='Requested')? Colors.grey[350] : Colors.blue[200],
+                                  splashColor: (requestStatus=='pending')? Colors.grey[350] : Colors.blue[200],
                                 ),
                                 const SizedBox(width: 10,),
-                                if(requestStatus=='Requested')
+                                if(requestStatus=='pending')
                                   Button(
                                     buttonText: 'Cancel' ,
                                     textColor: Colors.red,
                                     buttonBgColor: Colors.red[100],
-                                    onPressed: () {
-                                      // cancelRequest();
+                                    onPressed: () async {
+                                        await cancelRequest(requestId, savedUser.id, receiverId);
                                       },
                                     height: 28, width: 66, borderRadius: 15,
                                     splashColor: Colors.red[200],
@@ -208,7 +211,7 @@ class _UserCardState extends State<UserCard> {
       );
       if(res.statusCode == 200){
         successSnackMsg('Request sent successfully');
-        requestStatus = 'Requested';
+        requestStatus = 'pending';
         // pushReplacementNavigator(context, const DashboardPage());
       }
       else if(res.statusCode == 400){
@@ -222,6 +225,39 @@ class _UserCardState extends State<UserCard> {
     }
 
     setState(() {});
+  }
+
+  Future<void> cancelRequest(int requestId, int senderId, int receiverId) async {
+    String url = '$apiBaseUrl/cancelRequest';
+    Map<String, dynamic> data = {
+      'request_id' : requestId,
+      'sender_id' : senderId,
+      'receiver_id' : receiverId
+    };
+    try{
+      final res = await http.post(
+          Uri.parse(url),
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(data)
+      );
+      if(res.statusCode == 200){
+        requestStatus='none';
+        setState(() {});
+        successSnackMsg('Request cancelled successfully');
+      }
+      else if(res.statusCode == 400){
+        errorSnackMsg('Failed to cancel request');
+      }
+      else{
+        errorSnackMsg('Server error');
+      }
+    } catch (e) {
+      errorSnackMsg('Server error');
+    }
+
+
   }
 
 

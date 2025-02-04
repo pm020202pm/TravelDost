@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
 import 'Login/pages/login_page.dart';
 import 'Login/pages/register_page.dart';
-import 'UserModel.dart';
+import 'Login/models/UserModel.dart';
 import 'constants.dart';
 
 Future<void> main() async {

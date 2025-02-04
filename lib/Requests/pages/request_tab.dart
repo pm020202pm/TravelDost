@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:travel_dost/Requests/models/ReceivedRequestModel.dart';
 import '../widgets/request_card.dart';
 import '../../api.dart';
@@ -23,6 +24,19 @@ class _AcceptedTabState extends State<AcceptedTab> {
   }
   @override
   Widget build(BuildContext context) {
+    if(myReceivedRequests.isEmpty){
+      return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Lottie.asset('assets/whale.json'),
+              const Text('Oh no! No travel requests yet!'),
+              const Text('Maybe soon? 😔'),
+            ],
+          )
+      );
+    }
+
     return Padding(
         padding: const EdgeInsets.fromLTRB(8, 40, 8, 8),
         child: ListView.builder(

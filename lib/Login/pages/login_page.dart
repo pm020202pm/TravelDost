@@ -2,14 +2,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:travel_dost/UserModel.dart';
+import 'package:travel_dost/Login/models/UserModel.dart';
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
-
-import '../../OctagonalButton.dart';
 import '../../api.dart';
-import '../../utils.dart';
+import '../../misc_widgets.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -67,9 +65,9 @@ class _LoginPageState extends State<LoginPage> {
             flexibleSpace: Container(
               alignment: Alignment.centerLeft,
               height: 80,
-              child: Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 16),
-                  child: pageTitleText("Login")
+              child: const Padding(
+                  padding: EdgeInsets.only(left: 16, right: 16),
+                  child: Text('Login')
               ),
             ),
           ),

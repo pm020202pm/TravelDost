@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 class CustomTextField extends StatelessWidget {
-  const CustomTextField({Key? key, required this.controller, this.labelText, this.hintText, required this.obscureText, required this.boxHeight}) : super(key: key);
+  const CustomTextField({super.key, required this.controller, this.labelText, this.hintText, required this.obscureText, required this.boxHeight});
   final TextEditingController controller;
   final String? labelText;
   final String? hintText;
