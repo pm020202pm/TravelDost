@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Login/models/UserModel.dart';
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
+import 'package:travel_dost/Login/pages/register_page.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import '../../api.dart';
@@ -20,7 +21,7 @@ class _LoginPageState extends State<LoginPage> {
 
   TextEditingController textController = TextEditingController();
   bool isOTPSent = false;
-  bool isRegistering = false;
+  // bool isRegistering = false;
   String tmpEmail = '';
   bool isLoading=false;
   FocusNode focusNode = FocusNode();
@@ -103,6 +104,12 @@ class _LoginPageState extends State<LoginPage> {
                                 })
                     ],
                   ),
+                ),
+                TextButton(
+                    onPressed: (){
+                      pushNavigator(context, RegisterUser());
+                    },
+                    child: Text('Register here', style: TextStyle(color: dark? Colors.white : Colors.black, fontFamily: 'GlacialIndifference', fontSize: 14))
                 ),
                 if(isOTPSent)  Divider(color: dark? Colors.grey.shade700 : Colors.grey.shade300, thickness: 1, indent: 20, endIndent: 20,),
                 if(isOTPSent) Row(

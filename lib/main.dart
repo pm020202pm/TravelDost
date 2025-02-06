@@ -1,12 +1,18 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
+import 'package:travel_dost/firebase_options.dart';
 import 'Login/pages/login_page.dart';
 import 'Login/pages/register_page.dart';
 import 'Login/models/UserModel.dart';
 import 'constants.dart';
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
@@ -31,6 +37,29 @@ class _MyAppState extends State<MyApp> {
     return isLoggedIn;
   }
 
+  Future<String?> getFCMToken() async {
+    FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+    // Request permission (necessary for iOS)
+    NotificationSettings settings = await messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+
+    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+      // Get the FCM token
+      String? token = await messaging.getToken();
+      if (kDebugMode) {
+        print("FCM token: $token");
+      }
+      return token;
+    } else {
+      print("User declined notification permissions.");
+      return null;
+    }
+  }
+
   Future<UserModel> initialisePlayer() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     UserModel user = UserModel(
@@ -44,6 +73,8 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void initState() {
+
+    getFCMToken();
     checkLoginState().then((value) => setState(() {
       isLogin = value;
     }));

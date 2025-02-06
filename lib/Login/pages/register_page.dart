@@ -1,16 +1,22 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:convert';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
 import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
 import '../../Components/custom_textfield.dart';
-import '../../constants.dart';
+import '../../Dashboard/pages/dashboard_page.dart';
+import '../../api.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:http/http.dart' as http;
+
+import '../../constants.dart';
+import '../../misc_functions.dart';
+import '../models/UserModel.dart';
 
 class RegisterUser extends StatefulWidget {
   RegisterUser({Key? key}) : super(key: key);
@@ -22,13 +28,18 @@ class _RegisterUserState extends State<RegisterUser> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController otpController = TextEditingController();
   late String email;
   late String name;
   late String targetPath;
+  String tmpEmail = '';
+  FocusNode focusNode = FocusNode();
+  bool isOTPSent = false;
   bool isImageUploaded = false;
   late String imageUrl = 'https://firebasestorage.googleapis.com/v0/b/traveldost-f6a2d.appspot.com/o/images%2Fprofile.jpg?alt=media&token=6d6b2bfd-068d-44a4-9927-4ee3963c6e1a';
   File? compressedImageFile;
+
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -65,54 +76,37 @@ class _RegisterUserState extends State<RegisterUser> {
 
   ////GET IMAGE URL
   Future<void> getImageUrl(File compressedImage) async {
-    Reference storageReference = FirebaseStorage.instance.ref().child('images').child(DateTime.now().microsecondsSinceEpoch.toString());
-    UploadTask uploadTask = storageReference.putFile(compressedImage);
-    String uploadedImage = await (await uploadTask).ref.getDownloadURL();
-    setState(() {
-      imageUrl = uploadedImage;
-      isImageUploaded = false;
-    });
-  }
-
-
-
-  ////REGISTER USER
-  void registerWithEmailAndPassword(String email, String password,  String firstName, String lastName) async {
     try {
-      UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      if(isImageUploaded==true){
-        await getImageUrl(compressedImageFile!);
-      }
-      User? user = userCredential.user;
-      await FirebaseFirestore.instance.collection('register').add({
-        'email': email,
-        'name': '$firstName $lastName',
-        'uid' : user?.uid,
-        'imageUrl' : imageUrl,
-      }).then((value) => print("USER REGISTERED SUCCESSFULLY")).catchError((error) => print("REGISTRATION FAILED: $error"));
-      if (user != null) {
-        setState(() {
-          userUid=user.uid;
-          userImageUrl=imageUrl;
-          userName = '$firstName $lastName';
-        });
-        mapAndSendFCM();
-        print('USER UID IS : $userUid');
-        print('USER IMAGE URL IS : $userImageUrl');
-        print('USER NAME IS : $userName');
-        Navigator.pushReplacementNamed(context, '/homepage')  ;
-      }
+      print("Uploading image from: ${compressedImage.path}");
+      FirebaseStorage storage = FirebaseStorage.instanceFor(bucket: "traveldost-f6a2d.appspot.com");
+      Reference storageReference = storage.ref().child('images').child(DateTime.now().microsecondsSinceEpoch.toString());
 
+      // Reference storageReference = FirebaseStorage.instance
+      //     .ref()
+      //     .child('images')
+      //     .child(DateTime.now().microsecondsSinceEpoch.toString());
+
+      UploadTask uploadTask = storageReference.putFile(compressedImage);
+
+      // Listen for state changes
+      uploadTask.snapshotEvents.listen((TaskSnapshot snapshot) {
+        print("Progress: ${snapshot.bytesTransferred}/${snapshot.totalBytes}");
+      });
+
+      // Await upload completion
+      TaskSnapshot taskSnapshot = await uploadTask;
+
+      // Get the download URL
+      String uploadedImage = await taskSnapshot.ref.getDownloadURL();
+      print("Image uploaded: $uploadedImage");
+
+      setState(() {
+        imageUrl = uploadedImage;
+        isImageUploaded = false;
+      });
     } catch (e) {
-      // Handle registration failure
+      print("Error uploading image: $e");
     }
-    nameController.clear();
-    lastNameController.clear();
-    emailController.clear();
-    passwordController.clear();
   }
 
   @override
@@ -178,27 +172,129 @@ class _RegisterUserState extends State<RegisterUser> {
                   const SizedBox(height: 20,),
                   Row(
                     children: [
-                      Expanded(child: CustomTextField(controller: nameController, labelText: 'First Name', obscureText: false, boxHeight: 45,)),
+                      Expanded(child: CustomTextField(controller: nameController, labelText: 'First Name', obscureText: false, boxHeight: 55,)),
                       const SizedBox(width: 10,),
-                      Expanded(child: CustomTextField(controller: lastNameController, labelText: 'Last Name', obscureText: false, boxHeight: 45,)),
+                      Expanded(child: CustomTextField(controller: lastNameController, labelText: 'Last Name', obscureText: false, boxHeight: 55,)),
                     ],
                   ),
                   const SizedBox(height: 14,),
-                  CustomTextField(controller: emailController, labelText: 'Email', hintText: 'Create a new email id', obscureText: false, boxHeight: 45,),
+                  CustomTextField(controller: emailController, labelText: 'Email', hintText: 'Create a new email id', obscureText: false, boxHeight: 55,),
                   const SizedBox(height: 14,),
-                  CustomTextField(controller: passwordController, labelText: 'Password', hintText: 'Create a new password', obscureText: true, boxHeight: 45,),
+                  if(isOTPSent) CustomTextField(controller: otpController, labelText: 'OTP', hintText: 'Enter OTP', obscureText: true, boxHeight: 55, keyboardType: TextInputType.number,),
+                  if(isOTPSent) TextButton(onPressed: () async {
+                    await sendOTP(emailController.text).then((val)=>otpController.clear());
+                    }, child: const Text('Resend OTP')),
                   const SizedBox(height: 30,),
-                  Button(buttonText: 'Register', textColor: Colors.lightBlue, buttonBgColor: Colors.lightGreenAccent, onPressed:(){registerWithEmailAndPassword(emailController.text, passwordController.text, nameController.text, lastNameController.text);}, height: 50, width: screenSize.width*0.9, borderRadius: 15,),
+                  isLoading? const CircularProgressIndicator():
+                  !isOTPSent
+                  ? Button(buttonText: 'Send OTP', textColor: Colors.lightBlue, buttonBgColor: Colors.lightGreenAccent, onPressed:() async {
+                      await sendOTP(emailController.text);
+                    }, height: 50, width: screenSize.width*0.9, borderRadius: 15,)
+                  : Button(buttonText: 'Verify OTP', textColor: Colors.lightBlue, buttonBgColor: Colors.lightGreenAccent, onPressed:() async {
+                      await registerUser(emailController.text, otpController.text);
+                    }, height: 50, width: screenSize.width*0.9, borderRadius: 15,),
                   const SizedBox(height: 20,),
                   const Text('or'),
                   const SizedBox(height: 20,),
-                  Button(buttonText: 'Login', textColor: Colors.blue, buttonBgColor: Colors.lightGreenAccent, onPressed: (){Navigator.pushNamed(context, '/loginpage');}, height: 50, width: screenSize.width*0.9, borderRadius: 15,)
+                  Button(buttonText: 'Login', textColor: Colors.blue, buttonBgColor: Colors.lightGreenAccent, onPressed: (){
+                    Navigator.pushNamed(context, '/loginpage');
+                    }, height: 50, width: screenSize.width*0.9, borderRadius: 15,)
                 ],
               ),
             ),
           ),
         )
     );
+  }
+
+  Future<void> saveLoginState(UserModel user) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_id', user.id.toString());
+    await prefs.setString('name', user.name);
+    await prefs.setString('email', user.email);
+    await prefs.setString('photo_url', user.photoUrl);
+    await prefs.setBool('isLoggedIn', true);
+  }
+
+  Future<void> sendOTP(String emailId) async {
+    setState(() {
+      isLoading=true;
+    });
+    String apiUrl = '$apiBaseUrl/auth/requestotp';
+    try {
+      final response = await http.post(
+        Uri.parse(apiUrl),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'email': emailId,
+        }),
+      );
+      if (response.statusCode == 200) {
+        setState(() {
+          tmpEmail = emailId;
+          // textController.clear();
+          isOTPSent = true;
+          focusNode.unfocus();
+          Future.delayed(const Duration(milliseconds: 100), () {
+            focusNode.requestFocus();
+          });
+        });
+        successSnackMsg('OTP sent successfully');
+      } else if(response.statusCode == 404) {
+        errorSnackMsg('You are not an authentic user');
+      }
+      else {
+        errorSnackMsg('Unable to complete action. Please try again.');
+      }
+    } catch (e) {
+      print(e);
+      errorSnackMsg('Error in sending OTP');
+    }
+    setState(() {
+      isLoading=false;
+    });
+  }
+
+  Future<void> registerUser(String emailId, String otp) async {
+    setState(() {
+      isLoading=true;
+    });
+    await getImageUrl(compressedImageFile!);
+    String apiUrl = '$apiBaseUrl/auth/register';
+    try {
+      final response = await http.post(
+        Uri.parse(apiUrl),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'email': emailId.toLowerCase(),
+          'name' : '${nameController.text.toUpperCase()} ${lastNameController.text.toUpperCase()}',
+          'otp' : otp,
+          'photo_url' : imageUrl,
+        }),
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        dynamic user = data['user'];
+        savedUser = UserModel.fromJson(user);
+        await saveLoginState(savedUser);
+        pushReplacementNavigator(context, const DashboardPage()).then((value) => successSnackMsg('Registration successful!'));
+      } else if(response.statusCode == 402) {
+        errorSnackMsg('Authentication failed!');
+      } else if(response.statusCode == 409) {
+        errorSnackMsg('User already exists!');
+      } else {
+        errorSnackMsg('Unable to complete action. Please try again.');
+      }
+    } catch (e) {
+      errorSnackMsg('Error in sending request');
+    }
+    setState(() {
+      isLoading=false;
+    });
   }
 }
 

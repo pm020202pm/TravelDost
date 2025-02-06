@@ -70,19 +70,10 @@ class _AboutPageState extends State<AboutPage> {
           const SizedBox(
             height: 80,
           ),
-          // CircleAvatar(
-          //   radius: 80,
-          //   foregroundImage: NetworkImage(userImageUrl),
-          // ),
-          Container(
-            height: 160,
-            width: 160,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.grey,
-            ),
+          CircleAvatar(
+            radius: 80,
+            foregroundImage: NetworkImage(savedUser.photoUrl),
           ),
-
           const SizedBox(
             height: 20,
           ),

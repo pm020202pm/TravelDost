@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 class CustomTextField extends StatelessWidget {
-  const CustomTextField({super.key, required this.controller, this.labelText, this.hintText, required this.obscureText, required this.boxHeight});
+  const CustomTextField({super.key, required this.controller, this.labelText, this.hintText, required this.obscureText, required this.boxHeight, this.keyboardType});
   final TextEditingController controller;
   final String? labelText;
   final String? hintText;
   final bool obscureText;
   final double boxHeight;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -14,6 +15,7 @@ class CustomTextField extends StatelessWidget {
       child: TextField(
         obscureText: obscureText,
         controller: controller,
+        keyboardType: keyboardType??TextInputType.text,
         decoration: InputDecoration(
           labelText: labelText,
           labelStyle: const TextStyle(fontSize: 14,),
