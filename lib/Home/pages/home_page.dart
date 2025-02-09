@@ -1,5 +1,6 @@
-import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:travel_dost/Home/widgets/user_card.dart';
 import 'package:travel_dost/Home/models/othersRequestModel.dart';
 import 'package:travel_dost/Home/widgets/my_request_card.dart';
@@ -7,7 +8,6 @@ import 'package:travel_dost/Home/models/myRequestModel.dart';
 import 'package:travel_dost/api.dart';
 import 'package:travel_dost/constants.dart';
 import '../widgets/top_bar.dart';
-import 'package:http/http.dart' as http;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -19,10 +19,12 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   MyRequestModel myRequestModel = MyRequestModel(request_id: -1, time: '', date: '', fromPlace: '', vehicle: '', toPlace: '', message: '');
   List allRequests = [];
+  bool isAllRequestsLoading=true;
+
   @override
   void initState() {
-    getMyCreatedRequest(savedUser.id);
-    getAllRequests(savedUser.id);
+    handleGetMyCreatedRequest(savedUser.id);
+    handleGetAllRequests(savedUser.id);
     super.initState();
   }
 
@@ -37,11 +39,35 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 50),
           const TopBar(),
           const SizedBox(height: 15),
-          const Text('My Request'),
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: const Text('My Request'),
+          ),
           MyRequestCard(myRequestModel: myRequestModel),
           const SizedBox(height: 20),
-          const Text('Other\'s Request'),
-          Expanded(
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: const Text('Other\'s Request'),
+          ),
+          (isAllRequestsLoading)
+            ? Center(child: Column(
+              children: [
+                SizedBox(height: 100,),
+                CircularProgressIndicator(),
+              ],
+            ))
+            : allRequests.isEmpty
+            ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(height: 100,),
+                  Lottie.asset('assets/whale.json', height: 140),
+                  const Text('Oops! No trips on the radar 🙁'),
+                ],
+              )
+          )
+          : Expanded(
             child: ListView.builder(
               itemCount: allRequests.length,
                 itemBuilder: (context, index){
@@ -55,49 +81,19 @@ class _HomePageState extends State<HomePage> {
                   }
                 }
             ),
-          )
+          ),
         ],
       ),
     );
   }
 
-  Future<void> getMyCreatedRequest(int userId) async {
-    String url = '$apiBaseUrl/getMyRequest/$userId';
-    try{
-      final res = await http.get(
-        Uri.parse(url),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        }
-      );
-      if(res.statusCode==200){
-        final data = jsonDecode(res.body);
-        final myCreatedRequest = data['requests'];
-        myRequestModel = MyRequestModel.fromJson(myCreatedRequest);
-      }
-    }catch(e){
-      print(e);
-    }
+  Future<void> handleGetMyCreatedRequest(int userId) async {
+    myRequestModel = await API.getMyCreatedRequest(userId);
     setState(() {});
   }
-
-  Future<void> getAllRequests(int userId) async {
-    String url = '$apiBaseUrl/getRequests/$userId';
-    try{
-      final res = await http.get(
-          Uri.parse(url),
-          headers: <String, String>{
-            'Content-Type': 'application/json; charset=UTF-8',
-          }
-      );
-      if(res.statusCode==200){
-        final data = jsonDecode(res.body);
-        allRequests = data['requests'];
-        print(allRequests);
-      }
-    }catch(e){
-      print(e);
-    }
+  Future<void> handleGetAllRequests(int userId) async {
+    allRequests = await API.getAllRequests(userId);
+    isAllRequestsLoading=false;
     setState(() {});
   }
 }

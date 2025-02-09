@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 class CustomTextField extends StatelessWidget {
-  const CustomTextField({super.key, required this.controller, this.labelText, this.hintText, required this.obscureText, required this.boxHeight, this.keyboardType});
+  const CustomTextField({super.key, required this.controller, this.labelText, this.hintText, required this.boxHeight, this.keyboardType, this.obscureText});
   final TextEditingController controller;
   final String? labelText;
   final String? hintText;
-  final bool obscureText;
+  final bool? obscureText;
   final double boxHeight;
   final TextInputType? keyboardType;
 
@@ -13,21 +13,23 @@ class CustomTextField extends StatelessWidget {
     return SizedBox(
       height: boxHeight,
       child: TextField(
-        obscureText: obscureText,
+        obscureText: obscureText??false,
         controller: controller,
+        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
         keyboardType: keyboardType??TextInputType.text,
         decoration: InputDecoration(
+          fillColor: Colors.green,
           labelText: labelText,
-          labelStyle: const TextStyle(fontSize: 14,),
+          labelStyle: const TextStyle(fontSize: 14, color: Colors.white),
           hintText: hintText,
-          hintStyle: const TextStyle(fontSize: 13),
+          hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
           enabledBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.lightBlue, width: 0,),
-            borderRadius: BorderRadius.all(Radius.circular(20)),
+            borderSide: BorderSide(color: Colors.white, width: 2,),
+            // borderRadius: BorderRadius.all(Radius.circular(20)),
           ),
           focusedBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.lightBlue, width: 1,),
-            borderRadius: BorderRadius.all(Radius.circular(10)),
+            borderSide: BorderSide(color: Colors.white, width: 2,),
+            // borderRadius: BorderRadius.all(Radius.circular(10)),
           ),
           filled: true,
         ),

@@ -1,7 +1,7 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
+import 'package:travel_dost/Components/Image_card.dart';
 import 'package:travel_dost/Home/models/myRequestModel.dart';
+import 'package:travel_dost/constants.dart';
 import '../../api.dart';
 import '../../misc_functions.dart';
 import '../pages/create_request_page.dart';
@@ -59,15 +59,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              alignment: Alignment.center,
-              height: 45,
-              width: 45,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(13),
-                color: Colors.grey[400],
-              ),
-            ),
+            ImageCard(height: 45, width: 45, radius: 10, imageProvider: NetworkImage(savedUser.photoUrl),),
             SizedBox(
               width: screenSize.width-16-8-50-8-8-44-8-16,
               child: Column(
@@ -93,7 +85,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
               height: 45,
               width: 45,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(10),
                 color: Colors.red[100],
               ),
               child: IconButton(
@@ -101,11 +93,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
                 alignment: Alignment.center,
                 icon: Icon(Icons.delete_forever_outlined, color: Colors.red[800],),
                 onPressed: () async {
-                  await deleteCard(widget.myRequestModel.request_id).then(
-                        (value) => setState(() {
-                      isDeleted = true;
-                    }),
-                  );
+                  await handleDeleteCard(widget.myRequestModel.request_id);
                   },
               ),
             ),
@@ -115,33 +103,11 @@ class _MyRequestCardState extends State<MyRequestCard> {
     );
   }
 
-  Future<void> deleteCard(int requestId) async {
-    String url = '$apiBaseUrl/deleteRequest';
-    Map<String, dynamic> data = {
-      'request_id' : requestId
-    };
-    try{
-      final res = await http.post(
-          Uri.parse(url),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(data)
-      );
-      if(res.statusCode == 200){
-        successSnackMsg('Deleted successfully');
-        // pushReplacementNavigator(context, const DashboardPage());
-      }
-      else if(res.statusCode == 400){
-        errorSnackMsg('Request creation failed');
-      }
-      else{
-        errorSnackMsg('Server error');
-      }
-    } catch (e) {
-      errorSnackMsg('Server error');
+  Future<void> handleDeleteCard(int requestId) async {
+    int statusCode  = await API.deleteRequest(requestId);
+    if(statusCode==200){
+      isDeleted =true;
+      setState(() {});
     }
   }
-
-
 }

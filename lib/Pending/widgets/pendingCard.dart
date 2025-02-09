@@ -1,12 +1,9 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:travel_dost/Pending/models/SentRequestModel.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import '../../Components/button.dart';
-import 'package:http/http.dart' as http;
-
 import '../../api.dart';
 
 class PendingCard extends StatefulWidget {
@@ -103,7 +100,7 @@ class _PendingCardState extends State<PendingCard> {
                     textColor: (status=='approved')? Colors.green[700]:Colors.red[700],
                     buttonBgColor: (status=='approved')? Colors.green[100]:Colors.red[100],
                     onPressed: () async {
-                      if(status!='approved') await cancelRequest(widget.sentRequestModel.requestId, savedUser.id, widget.sentRequestModel.receiverId);
+                      if(status!='approved') await handleCancelRequest(widget.sentRequestModel.requestId, savedUser.id, widget.sentRequestModel.receiverId);
                     },
                     height: 35, width: 70, borderRadius: 15,
                     splashColor: Colors.grey[300],
@@ -115,36 +112,11 @@ class _PendingCardState extends State<PendingCard> {
         )
     );
   }
-
-  Future<void> cancelRequest(int requestId, int senderId, int receiverId) async {
-    String url = '$apiBaseUrl/cancelRequest';
-    Map<String, dynamic> data = {
-      'request_id' : requestId,
-      'sender_id' : senderId,
-      'receiver_id' : receiverId
-    };
-    try{
-      final res = await http.post(
-          Uri.parse(url),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(data)
-      );
-      if(res.statusCode == 200){
-        successSnackMsg('Request cancelled successfully');
-        status='cancelled';
-      }
-      else if(res.statusCode == 400){
-        errorSnackMsg('Failed to cancel request');
-      }
-      else{
-        errorSnackMsg('Server error');
-      }
-    } catch (e) {
-      errorSnackMsg('Server error');
+  Future<void> handleCancelRequest(int requestId, int senderId, int receiverId) async {
+    int statusCode = await API.cancelRequest(requestId, senderId, receiverId);
+    if(statusCode==200){
+      status='cancelled';
+      setState(() {});
     }
-
-    setState(() {});
   }
 }

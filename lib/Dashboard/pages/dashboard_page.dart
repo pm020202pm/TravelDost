@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:travel_dost/Home/pages/home_page.dart';
-import '../../Home/widgets/my_request_card.dart';
 import '../../constants.dart';
 import '../../Pending/pages/pending_tab.dart';
 import '../../Profile/pages/profile_tab.dart';
 import '../../Requests/pages/request_tab.dart';
+import '../widgets/nav_button.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -14,51 +15,57 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   int index = 0;
+  double navBarTextSize = 15;
+  double iconSize = 22;
 
-  @override
-  void initState() {
-    super.initState();
-    // requestPermission();
-  }
-
-
-  final screens = [
-    HomePage(),
-    // MyRequestCard(),
-    AcceptedTab(),
-    PendingTab(),
-    AboutPage(),
-  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: NavigationBarTheme(
-        data: const NavigationBarThemeData(),
-        child: NavigationBar(
-          backgroundColor: Colors.grey[350],
-          height: 65,
-          selectedIndex: index,
-          onDestinationSelected: (index) {
-            setState(() {
-              this.index = index;
-            });
-          },
-          destinations: const [
-            NavigationDestination(
-              selectedIcon: Icon(Icons.home),
-                icon: Icon(Icons.home_outlined), label: 'Home'),
-            NavigationDestination(
-                selectedIcon: Icon(Icons.people_alt_rounded),
-                icon: Icon(Icons.people_alt_outlined), label: 'Requests'),
-            NavigationDestination(
-                icon: Icon(Icons.query_builder_sharp), label: 'Pending'),
-            NavigationDestination(
-                selectedIcon: Icon(Icons.account_circle),
-                icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
-          ],
+      body: (index == 0)
+          ? HomePage()
+          : (index == 1)
+          ? const AcceptedTab()
+          : (index == 2)
+          ? const PendingTab()
+          : const AboutPage(),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(40),
+            color: dark? Colors.grey.shade900:Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: dark? Colors.grey.shade900: Colors.grey.withOpacity(0.5),
+                spreadRadius: 1,
+                blurRadius: 3,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              customStyledNavButton(0, "Home", Icons.home),
+              customStyledNavButton(1, "Requests", Icons.people),
+              customStyledNavButton(2, "Pending", Icons.pending),
+              customStyledNavButton(3, "About", Icons.account_circle_rounded),
+            ],
+          ),
         ),
       ),
-      body: screens[index],
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
+  }
+  Widget customStyledNavButton(int ind, String text, IconData icon){
+    return NavButton(
+      onTap: (){
+        HapticFeedback.lightImpact();
+        setState(() {
+          index = ind;
+        });
+      },
+      isActive: index==ind, text: text,textSize: navBarTextSize, icon: icon, iconSize: iconSize, curve: Curves.easeIn,);
   }
 }

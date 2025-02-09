@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart'as http;
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
 import 'package:travel_dost/misc_functions.dart';
 import '../../Components/button.dart';
@@ -207,7 +205,8 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
                   textColor: Colors.green[900],
                   buttonBgColor: Colors.green[100],
                   onPressed: ()  async {
-                    await submitDetails();
+                    await handleCreateRequest();
+                    // await createRequest();
                   },
                   height: 40, width: 100, borderRadius: 15,
                   splashColor: Colors.green[200],
@@ -219,43 +218,16 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
     );
   }
 
-  Future<void> submitDetails() async {
+  Future<void> handleCreateRequest() async {
     if(fromController.text.isEmpty || toController.text.isEmpty){
       errorSnackMsg('Please enter all details!');
       return;
     }
-    String url = '$apiBaseUrl/createRequest';
     String travelTime = '${hours[selectedHour]}:${minutes[selectedMinute]}:00';
     String travelDate = '${selectedDate.year}-${selectedDate.month}-${selectedDate.day}';
-    Map<String, dynamic> data = {
-      'user_id' : savedUser.id,
-      "time": travelTime,
-      "date": travelDate,
-      "vehicle": _selectedItem,
-      "from": fromController.text,
-      "to": toController.text,
-      "message": detailsController.text
-    };
-    try{
-      final res = await http.post(
-          Uri.parse(url),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(data)
-      );
-      if(res.statusCode == 200){
-        successSnackMsg('Request created successfully');
-        pushReplacementNavigator(context, const DashboardPage());
-      }
-      else if(res.statusCode == 400){
-        errorSnackMsg('Request creation failed');
-      }
-      else{
-        errorSnackMsg('Server error');
-      }
-    } catch (e) {
-      errorSnackMsg('Server error');
+    int statusCode = await API.createRequest(savedUser.id, travelTime, travelDate, _selectedItem!, fromController.text, toController.text, detailsController.text);
+    if(statusCode==200){
+      pushReplacementNavigator(context, const DashboardPage());
     }
   }
 

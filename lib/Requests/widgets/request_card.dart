@@ -1,14 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:travel_dost/Requests/models/ReceivedRequestModel.dart';
 import 'package:travel_dost/constants.dart';
+import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
 import '../../Components/my_icon_button.dart';
 import '../../api.dart';
-import 'package:http/http.dart' as http;
-
-import '../../misc_functions.dart';
 
 class RequestCard extends StatefulWidget {
   const RequestCard({super.key, required this.receivedRequestModel});
@@ -34,6 +30,7 @@ class _RequestCardState extends State<RequestCard> {
     String senderName = widget.receivedRequestModel.senderName;
     int requestId = widget.receivedRequestModel.requestId;
     int senderId = widget.receivedRequestModel.senderId;
+    print(widget.receivedRequestModel.photoUrl);
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Container(
@@ -42,24 +39,16 @@ class _RequestCardState extends State<RequestCard> {
               borderRadius: BorderRadius.circular(12)
           ),
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    Container(
-                      height: 50,
-                      width: 50,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: Colors.grey
-                      ),
-                    ),
-                    // ImageCard(height: 50, width: 50, radius: 10, imageProvider: NetworkImage(widget.senderImageUrl),),
-                    const SizedBox(width: 8),
+                    ImageCard(height: 42, width: 42, radius: 15, imageProvider: NetworkImage(widget.receivedRequestModel.photoUrl),),
+                    const SizedBox(width: 5),
                     SizedBox(
-                      width: screenSize.width-16-6-50-8-8-45-8-45-6-16,
+                      width: screenSize.width-16-4-42-8-8-45-8-45-4-16,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -89,18 +78,18 @@ class _RequestCardState extends State<RequestCard> {
                       iconColor: Colors.red[800],
                       splashColor: Colors.red[200],
                         onPressed: () async {
-                          await denyRequest(requestId, savedUser.id, senderId);
+                          await handleDenyRequest(requestId, savedUser.id, senderId);
                         },
                         iconSize: 25, height: 40, width: 45, borderRadius: 20,
                         icon: Icons.clear
                     ),
-                    const SizedBox(width: 8,),
+                    const SizedBox(width: 5,),
                     MyIconButton(
                       buttonBgColor: Colors.green[100],
                       iconColor: Colors.green[800],
                       splashColor: Colors.green[200],
                         onPressed: ()  async {
-                          await approveRequest(requestId, savedUser.id, senderId);
+                          await handleApproveRequest(requestId, savedUser.id, senderId);
                         },
                         iconSize: 25, height: 40, width: 45, borderRadius: 20,
                         icon: Icons.check,
@@ -114,66 +103,19 @@ class _RequestCardState extends State<RequestCard> {
     );
   }
 
-  Future<void> approveRequest(int requestId, int senderId, int receiverId) async {
-    String url = '$apiBaseUrl/approveRequest';
-    Map<String, dynamic> data = {
-      'request_id' : requestId,
-      'sender_id' : receiverId,
-      'receiver_id' : senderId
-    };
-    try{
-      final res = await http.post(
-          Uri.parse(url),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(data)
-      );
-      print(res.statusCode);
-      if(res.statusCode == 200){
-        status='approved';
-        setState(() {});
-        successSnackMsg('Request accepted successfully');
-      }
-      else if(res.statusCode == 400){
-        errorSnackMsg('Failed to cancel request');
-      }
-      else{
-        errorSnackMsg('Server error');
-      }
-    } catch (e) {
-      errorSnackMsg('Server error');
+  Future<void> handleApproveRequest(int requestId, int senderId, int receiverId) async {
+    int statusCode = await API.approveRequest(requestId, senderId, receiverId);
+    if(statusCode==200){
+      status='approved';
+      setState(() {});
     }
   }
 
-  Future<void> denyRequest(int requestId, int senderId, int receiverId) async {
-    String url = '$apiBaseUrl/denyRequest';
-    Map<String, dynamic> data = {
-      'request_id' : requestId,
-      'sender_id' : receiverId,
-      'receiver_id' : senderId
-    };
-    try{
-      final res = await http.post(
-          Uri.parse(url),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(data)
-      );
-      if(res.statusCode == 200){
-        status='denied';
-        setState(() {});
-        successSnackMsg('Request accepted successfully');
-      }
-      else if(res.statusCode == 400){
-        errorSnackMsg('Failed to cancel request');
-      }
-      else{
-        errorSnackMsg('Server error');
-      }
-    } catch (e) {
-      errorSnackMsg('Server error');
+  Future<void> handleDenyRequest(int requestId, int senderId, int receiverId) async {
+    int statusCode = await API.denyRequest(requestId, senderId, receiverId);
+    if(statusCode==200){
+      status='denied';
+      setState(() {});
     }
   }
 }

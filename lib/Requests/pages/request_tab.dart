@@ -1,13 +1,9 @@
-import 'dart:convert';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:travel_dost/Requests/models/ReceivedRequestModel.dart';
 import '../widgets/request_card.dart';
 import '../../api.dart';
 import '../../constants.dart';
-import 'package:http/http.dart' as http;
 
 class AcceptedTab extends StatefulWidget {
   const AcceptedTab({super.key});
@@ -19,7 +15,7 @@ class _AcceptedTabState extends State<AcceptedTab> {
   List myReceivedRequests = [];
   @override
   void initState() {
-    getMyReceivedRequests(savedUser.id);
+    handleGetMyReceivedRequests(savedUser.id);
     super.initState();
   }
   @override
@@ -50,23 +46,8 @@ class _AcceptedTabState extends State<AcceptedTab> {
         )
     );
   }
-
-  Future<void> getMyReceivedRequests(int userId) async {
-    String url = '$apiBaseUrl/getMyReceivedRequests/$userId';
-    try{
-      final res = await http.get(
-          Uri.parse(url),
-          headers: <String, String>{
-            'Content-Type': 'application/json; charset=UTF-8',
-          }
-      );
-      if(res.statusCode==200){
-        final data = jsonDecode(res.body);
-        myReceivedRequests = data['requests'];
-      }
-    }catch(e){
-      print(e);
-    }
+  Future<void> handleGetMyReceivedRequests(int userId) async {
+    myReceivedRequests = await API.getMyReceivedRequests(userId);
     setState(() {});
   }
 }
