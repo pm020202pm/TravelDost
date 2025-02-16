@@ -42,38 +42,34 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ////SET TIME WIDGET
-                Container(
-                  height: 100,
-                  width: 0.9*screenSize.width-110,
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Colors.grey[300]
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Opacity(
-                        opacity: .5,
-                        child: Container(
-                          height: 32,
-                          width: 0.9*screenSize.width-135,
-                          decoration: BoxDecoration(
-                              color: Colors.grey[500],
-                              borderRadius: BorderRadius.circular(50)
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    height: 110,
+                    width: 0.9*screenSize.width-110,
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: Colors.grey[300]
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Opacity(
+                          opacity: .5,
+                          child: Container(
+                            height: 36,
+                            width: 0.9*screenSize.width-135,
+                            decoration: BoxDecoration(
+                                color: Colors.grey[500],
+                                borderRadius: BorderRadius.circular(50)
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(
-                        height: 74,
-                        width: 180,
-                        child: Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             ScrollHour(),
@@ -81,138 +77,126 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
                             ScrollMinute(),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                ////SET VEHICLE WIDGET
-                Stack(
-                  alignment: Alignment.topCenter,
-                  children: [
-                    Container(
-                      alignment: Alignment.center,
-                      height: 96,
-                      width: 85,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: Colors.grey[300]
-                      ),
-                      child:Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Container(
+                  Container(
+                    alignment: Alignment.center,
+                    height: 110,
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: Colors.grey[300]
+                    ),
+                    child:Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.only(left: 8, right: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[400],
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: const Text('Travel mode', style: TextStyle(fontSize: 11),),
+                            )
+                        ),
+                        DropdownButton<String>(
+                          menuWidth: 95,
+                          borderRadius: BorderRadius.circular(20),
+                          iconSize: 0,
+                          dropdownColor: Colors.grey[100],
+                          value: _selectedItem,
+                          elevation: 1,
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              _selectedItem = newValue;
+                            });
+                          },
+                          items: <String>['Auto', 'Bus', 'Car', 'Train', 'Flight'].map((String value) {
+                            return DropdownMenuItem<String>(
                               alignment: Alignment.center,
-                              width: 70,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                color: Colors.grey[400],
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text('Travel mode', style: TextStyle(fontSize: 11),)
-                          ),
-                          DropdownButton<String>(
-                            borderRadius: BorderRadius.circular(20),
-                            iconSize: 0,
-                            dropdownColor: Colors.grey[100],
-                            value: _selectedItem,
-                            elevation: 1,
-                            onChanged: (String? newValue) {
-                              setState(() {
-                                _selectedItem = newValue;
-                              });
-                            },
-                            items: <String>['Auto', 'Bus', 'Car', 'Train', 'Flight'].map((String value) {
-                              return DropdownMenuItem<String>(
-                                value: value,
+                              value: value,
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 4, bottom: 4),
                                 child: Container(
-                                    height: 50,
-                                    width: 70,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(10),
                                       color: Colors.grey[200],
                                     ),
-                                    child: Image.asset('assets/$value.png')
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(4),
+                                      child: Image.asset('assets/$value.png', width: 55, height: 80,),
+                                    )
                                 ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
                     ),
-                  ],
-                )
-              ],
-            ),
-            const SizedBox(height: 20,),
-            Row(
-              children: [
-                Expanded(child: CustomTextField(controller: fromController, obscureText: false, boxHeight: 40, hintText: 'From Place',)),
-                const SizedBox(width: 10),
-                Expanded(child: CustomTextField(controller: toController, obscureText: false, boxHeight: 40, hintText: 'To Place',)),
-                const SizedBox(width: 10),
-                InkWell(
-                  onTap: (){
-                    changeDate(context);
-                  },
-                  child: SizedBox(
-                    height: 38,
-                    child: Stack(
-                      alignment: Alignment.topCenter,
+                  )
+                ],
+              ),
+              const SizedBox(height: 20,),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomTextField(controller: fromController, obscureText: false, boxHeight: 50, hintText: 'From Place',),
+                  const SizedBox(height: 20),
+                  CustomTextField(controller: toController, obscureText: false, boxHeight: 50, hintText: 'To Place',),
+                  const SizedBox(height: 20),
+                  InkWell(
+                    onTap: (){
+                      changeDate(context);
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.date_range_rounded, color: Colors.blue, size: 37,),
-                        Column(
-                          children: [
-                            const SizedBox(height: 13,),
-                            Container(
-                                alignment: Alignment.center,
-                                height: 18,
-                                width: 21,
-                                color: Colors.grey[200],
-                                child: Text('${selectedDate.day}' , style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.blue),)),
-                          ],
+                        Text('Select Date :', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.grey.shade700),),
+                        SizedBox(
+                          height: 38,
+                          child: Stack(
+                            alignment: Alignment.topCenter,
+                            children: [
+                              const Icon(Icons.date_range_rounded, color: Colors.blue, size: 37,),
+                              Column(
+                                children: [
+                                  const SizedBox(height: 13,),
+                                  Container(
+                                      alignment: Alignment.center,
+                                      height: 18,
+                                      width: 21,
+                                      color: Colors.grey[200],
+                                      child: Text('${selectedDate.day}' , style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.blue),)),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20,),
-            TextField(
-              maxLines: 2,
-              maxLength: 80,
-              controller: detailsController,
-              decoration: const InputDecoration(
-                hintText: 'Add a message (optional)',
-                hintStyle: TextStyle(fontSize: 13),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.lightBlue, width: 0,),
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: Colors.lightBlue, width: 1,),
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
-                ),
-                filled: true,
+                ],
               ),
-            ),
-            const SizedBox(height: 10,),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Button(
-                  buttonText: 'Create',
-                  textColor: Colors.green[900],
-                  buttonBgColor: Colors.green[100],
-                  onPressed: ()  async {
-                    await handleCreateRequest();
-                    // await createRequest();
-                  },
-                  height: 40, width: 100, borderRadius: 15,
-                  splashColor: Colors.green[200],
-                ),
-              ],)
-          ],
+              const SizedBox(height: 30,),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Button(
+                    buttonText: 'Create',
+                    textColor: Colors.green[900],
+                    buttonBgColor: Colors.green[100],
+                    onPressed: ()  async {
+                      await handleCreateRequest();
+                      // await createRequest();
+                    },
+                    height: 40, width: 100, borderRadius: 15,
+                    splashColor: Colors.green[200],
+                  ),
+                ],)
+            ],
+          ),
         ),
       ),
     );

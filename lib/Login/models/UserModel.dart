@@ -1,3 +1,5 @@
+import 'package:travel_dost/constants.dart';
+
 class UserModel{
   int id;
   String name;
@@ -12,7 +14,7 @@ class UserModel{
       id: json['user_id']??-1,
       name: json['name']??'',
       email: json['email']??'',
-      photoUrl: json['photo_url']??''
+      photoUrl: json['photo_url']??defaultImageUrl
     );
   }
 }

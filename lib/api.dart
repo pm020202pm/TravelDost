@@ -8,6 +8,8 @@ import 'Login/models/UserModel.dart';
 import 'misc_functions.dart';
 
 String apiBaseUrl = "http://206.1.53.40:3000/api";
+String SOCKET_URL = 'http://206.1.53.40:3000';
+// String apiBaseUrl = "http://192.168.115.199:3000/api";
 String requestOtpUrl = '$apiBaseUrl/auth/requestotp';
 String loginUrl = '$apiBaseUrl/auth/login';
 String registerUrl = '$apiBaseUrl/auth/register';
@@ -17,6 +19,20 @@ String sendRequestUrl = '$apiBaseUrl/sendRequest';
 String cancelRequestUrl = '$apiBaseUrl/cancelRequest';
 
 class API{
+
+  static Future<int> checkUserExists(String emailId) async {
+    try{
+      final response = await http.get(
+        Uri.parse('$apiBaseUrl/auth/isUserExist?email=$emailId'),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      );
+      return response.statusCode;
+    } catch (e) {
+      return 500;
+    }
+  }
   static Future<int> sendOTP(String emailId) async {
     if(!emailRegex.hasMatch(emailId)){
       return 402;
@@ -112,6 +128,7 @@ class API{
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         dynamic user = data['user'];
+        token  = data['token'];
         savedUser = UserModel.fromJson(user);
         await saveLoginState(savedUser,token);
         pushReplacementNavigator(context, const DashboardPage()).then((value) => successSnackMsg('Registration successful!'));
@@ -287,7 +304,7 @@ class API{
 
   static Future<List<dynamic>> getMyReceivedRequests(int userId) async {
     List<dynamic> myReceivedRequests = [];
-    String url = '$apiBaseUrl/getMyReceivedRequests/$userId';
+    String url = '$apiBaseUrl/getMySentOrReceivedRequests/$userId';
     try{
       final res = await http.get(
           Uri.parse(url),
@@ -327,9 +344,9 @@ class API{
     return mySentRequests;
   }
 
-  static Future<List<dynamic>> getAllRequests(int userId) async {
+  static Future<List<dynamic>> getAllRequests(int userId,String searchQuery, int limit, int page) async {
     List<dynamic> allRequests=[];
-    String url = '$apiBaseUrl/getRequests/$userId';
+    String url = '$apiBaseUrl/getRequests/$userId?search=$searchQuery&limit=$limit&page=$page';
     try{
       final res = await http.get(
           Uri.parse(url),
@@ -415,5 +432,36 @@ class API{
       errorSnackMsg('Server error');
       return 500;
     }
+  }
+
+  static Future<dynamic> createChat(String user1Id, String user2Id) async {
+    dynamic resData = {};
+    String url = '$apiBaseUrl/chat/chats';
+    Map<String, dynamic> data = {
+      'user1Id' : user1Id,
+      'user2Id' : user2Id
+    };
+    try{
+      final res = await http.post(
+          Uri.parse(url),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(data)
+      );
+      if(res.statusCode == 200){
+        resData = jsonDecode(res.body);
+      }
+      else if(res.statusCode == 400){
+        errorSnackMsg('Error opening chat');
+      }
+      else{
+        errorSnackMsg('Server error');
+      }
+    } catch (e) {
+      errorSnackMsg('Server error');
+    }
+    return resData;
   }
 }

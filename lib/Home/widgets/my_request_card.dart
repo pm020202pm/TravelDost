@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:travel_dost/Components/Image_card.dart';
 import 'package:travel_dost/Home/models/myRequestModel.dart';
 import 'package:travel_dost/constants.dart';
+import 'package:travel_dost/misc_widgets.dart';
 import '../../api.dart';
 import '../../misc_functions.dart';
 import '../pages/create_request_page.dart';
 
 class MyRequestCard extends StatefulWidget {
-  const MyRequestCard({super.key, required this.myRequestModel});
+  const MyRequestCard({super.key, required this.myRequestModel, required this.isLoading});
   final MyRequestModel myRequestModel;
+  final bool isLoading;
   @override
   State<MyRequestCard> createState() => _MyRequestCardState();
 }
@@ -19,6 +21,32 @@ class _MyRequestCardState extends State<MyRequestCard> {
   @override
   Widget build(BuildContext context) {
     Size screenSize = MediaQuery.of(context).size;
+
+    if(widget.isLoading){
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Container(
+          alignment: Alignment.center,
+          height: 55,
+          decoration: BoxDecoration(
+              color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(12)
+          ),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                height: 16,
+                width: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2,)
+              ),
+              SizedBox(width: 8,),
+              Text('Loading...', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey),)
+            ],
+          ),
+        ),
+      );
+    }
 
     if(widget.myRequestModel.request_id==-1 || isDeleted){
       return Padding(
@@ -59,7 +87,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            ImageCard(height: 45, width: 45, radius: 10, imageProvider: NetworkImage(savedUser.photoUrl),),
+            ShimmerNetworkImage(imageUrl: savedUser.photoUrl, width: 45, height: 45, radius: 10),
             SizedBox(
               width: screenSize.width-16-8-50-8-8-44-8-16,
               child: Column(
@@ -104,10 +132,13 @@ class _MyRequestCardState extends State<MyRequestCard> {
   }
 
   Future<void> handleDeleteCard(int requestId) async {
-    int statusCode  = await API.deleteRequest(requestId);
-    if(statusCode==200){
-      isDeleted =true;
-      setState(() {});
-    }
+    showConfirmationBottomSheet(context: context, title: "Confirm the action", message: "Are you sure to delete?", onConfirm: () async {
+      int statusCode  = await API.deleteRequest(requestId);
+      if(statusCode==200){
+        isDeleted =true;
+        setState(() {});
+      }
+    });
+
   }
 }

@@ -1,14 +1,19 @@
 
 import 'package:flutter/material.dart';
+import 'package:travel_dost/Chat/pages/chat_screen.dart';
 import 'package:travel_dost/Pending/models/SentRequestModel.dart';
+import 'package:travel_dost/Requests/models/ReceivedRequestModel.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
+import 'package:travel_dost/misc_widgets.dart';
+import '../../Chat/models/chat_model.dart';
+import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
 import '../../api.dart';
 
 class PendingCard extends StatefulWidget {
   const PendingCard({super.key, required this.sentRequestModel});
-  final SentRequestModel sentRequestModel;
+  final ReceivedRequestModel sentRequestModel;
 
   @override
   State<PendingCard> createState() => _PendingCardState();
@@ -17,6 +22,7 @@ class PendingCard extends StatefulWidget {
 class _PendingCardState extends State<PendingCard> {
 
   String status = 'pending';
+  bool isNavigatingToChats = false;
 
   @override
   void initState() {
@@ -29,19 +35,11 @@ class _PendingCardState extends State<PendingCard> {
       return Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
-          height: 50,
+          height: 55,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.shade400,
-                    blurRadius: 10,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 5.0),
-                  ),
-                ],
                 color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(16)
+                borderRadius: BorderRadius.circular(12)
             ),
             child: Text('This request is cancelled!', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.grey.shade500),)
         ),
@@ -54,31 +52,15 @@ class _PendingCardState extends State<PendingCard> {
         padding: const EdgeInsets.all(8),
         child: Container(
             decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.shade400,
-                    blurRadius: 10,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 5.0),
-                  ),
-                ],
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(16)
+                color: (status=='approved')? Colors.green.shade100: Colors.grey[200],
+                borderRadius: BorderRadius.circular(12)
             ),
             child: Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.only(left: 5, right: 0, top: 5, bottom: 5),
               child: Row(
                 children: [
-                  Container(
-                    height: 50,
-                    width: 50,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: Colors.grey[300],
-                    ),
-                  ),
-                  // ImageCard(height: 70, width: 70, radius: 18, imageProvider: NetworkImage(widget.imageUrl),),
-                  const SizedBox(width: 10,),
+                  ShimmerNetworkImage(imageUrl: widget.sentRequestModel.photoUrl, width: 42, height: 42, radius:15),
+                  const SizedBox(width: 5),
                   SizedBox(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,26 +68,46 @@ class _PendingCardState extends State<PendingCard> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(widget.sentRequestModel.receiverName.toUpperCase(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey[700]),),
-                            const SizedBox(height: 3,),
-                            Text('Leaving at $time on $date', style: const TextStyle(fontSize: 12),),
+                            (status=='approved')
+                                ? Row(
+                              children: [
+                                Text(widget.sentRequestModel.senderName.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey[700]),),
+                                if(status=='approved') Text('  has accepted', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Colors.grey[600]),),
+                              ],
+                            )
+                            : Row(
+                              children: [
+                                Text('Request sent to ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey[700]),),
+                                Text(widget.sentRequestModel.senderName.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey[700]),),
+                              ],
+                            ),
+                            Text('Leaving at $time on $date', style: TextStyle(fontSize: 11, color: Colors.grey[700]),),
                           ],
                         ),
                       ],
                     ),
                   ),
                   const Spacer(),
-                  Button(
-                    buttonText: (status=='approved')? 'Accepted':'Cancel',
-                    textColor: (status=='approved')? Colors.green[700]:Colors.red[700],
-                    buttonBgColor: (status=='approved')? Colors.green[100]:Colors.red[100],
-                    onPressed: () async {
-                      if(status!='approved') await handleCancelRequest(widget.sentRequestModel.requestId, savedUser.id, widget.sentRequestModel.receiverId);
-                    },
-                    height: 35, width: 70, borderRadius: 15,
-                    splashColor: Colors.grey[300],
-                  )
+                  Row(
+                    children: [
+                      if(status!='approved') IconButton(
+                          onPressed: () async {
+                            await handleCancelRequest(widget.sentRequestModel.requestId, savedUser.id, widget.sentRequestModel.senderId);
+                          },
+                          icon: Container(
+                            padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: Colors.red[100],
+                          ),
+                          child: Icon(Icons.close_rounded, color: Colors.red[400]
+                          )
 
+                      )
+                      ),
+                      if(status=='approved') chatButton()
+                    ],
+                  ),
                 ],
               ),
             )
@@ -113,10 +115,33 @@ class _PendingCardState extends State<PendingCard> {
     );
   }
   Future<void> handleCancelRequest(int requestId, int senderId, int receiverId) async {
-    int statusCode = await API.cancelRequest(requestId, senderId, receiverId);
-    if(statusCode==200){
-      status='cancelled';
-      setState(() {});
-    }
+    showConfirmationBottomSheet(context: context, title: "Confirm the action", message: "Are you sure to cancel?", onConfirm: () async {
+      int statusCode = await API.cancelRequest(requestId, senderId, receiverId);
+      if(statusCode==200){
+        status='cancelled';
+        setState(() {});
+      }
+    });
+  }
+
+  Future<void> handleNavigateToChats() async {
+    isNavigatingToChats = true;
+    setState(() {});
+    dynamic data = await API.createChat(savedUser.id.toString(), widget.sentRequestModel.senderId.toString());
+    isNavigatingToChats = false;
+    setState(() {});
+    if(data['chat']==null || data['chat']=={}) return;
+    ChatModel chatModel = ChatModel.fromJson(data['chat']);
+    pushNavigator(context, ChatScreen(chatModel: chatModel));
+  }
+
+  Widget chatButton(){
+    return IconButton(
+        onPressed: () async {
+          if(!isNavigatingToChats) await handleNavigateToChats();
+        },
+        icon: isNavigatingToChats
+            ?SizedBox(width: 20, height: 20, child: const CircularProgressIndicator(strokeWidth: 3,))
+            : Icon(Icons.message, color: Colors.blue,));
   }
 }

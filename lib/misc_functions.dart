@@ -30,6 +30,28 @@ String formatTime12Hour(String time24) {
   return DateFormat("h:mm a").format(dateTime);
 }
 
+String formatTimestamp(String timestamp) {
+  DateTime dateTime = DateTime.parse(timestamp).toLocal();
+  DateTime now = DateTime.now();
+  DateTime yesterday = now.subtract(Duration(days: 1));
+
+  if (dateTime.year == now.year &&
+      dateTime.month == now.month &&
+      dateTime.day == now.day) {
+    // Return time if it's today
+    return DateFormat('hh:mm a').format(dateTime);
+  } else if (dateTime.year == yesterday.year &&
+      dateTime.month == yesterday.month &&
+      dateTime.day == yesterday.day) {
+    // Return "Yesterday" if it's from yesterday
+    return "Yesterday";
+  } else {
+    // Otherwise, return the date in "dd MMM yyyy" format
+    return DateFormat('dd MMM yyyy').format(dateTime);
+  }
+}
+
+
 String formatDate(String date) {
   DateTime dateTime = DateTime.parse(date).toUtc();
   DateTime adjustedDateTime = dateTime.add(const Duration(hours: 5, minutes: 30));
@@ -191,4 +213,46 @@ void enlargeImg(
           );
         });
       });
+}
+
+
+void showConfirmationBottomSheet({required BuildContext context, required String title, required String message, required VoidCallback onConfirm,}) {
+  showModalBottomSheet(
+    context: context,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),),
+            const SizedBox(height: 10),
+            if(message!='') Text(message, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: Colors.grey[700]),),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey.shade400),
+                  child: const Text("Cancel",style: TextStyle(color: Colors.white),),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    onConfirm();
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
+                  child: const Text("Confirm", style: TextStyle(color: Colors.white),),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

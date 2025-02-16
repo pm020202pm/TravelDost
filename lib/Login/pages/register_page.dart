@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travel_dost/constants.dart';
 import 'dart:io';
 import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
@@ -17,9 +18,10 @@ class _RegisterUserState extends State<RegisterUser> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController otpController = TextEditingController();
   bool isOTPSent = false;
-  String imageUrl = 'https://firebasestorage.googleapis.com/v0/b/traveldost-f6a2d.appspot.com/o/images%2Fprofile.jpg?alt=media&token=6d6b2bfd-068d-44a4-9927-4ee3963c6e1a';
+  String imageUrl = defaultImageUrl;
   File? compressedImageFile;
   bool isLoading = false;
+  String? _errorText = null;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,17 @@ class _RegisterUserState extends State<RegisterUser> {
             child: Center(
               child: Column(
                 children: [
+                  Row(
+                    children: [
+                      Text('Welcome', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: dark? Colors.white:Colors.black),),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Text('Signup into your account', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: dark? Colors.white:Colors.grey),),
+                    ],
+                  ),
+                  SizedBox(height: 20),
                   Stack(
                     alignment: Alignment.topRight,
                     children: [
@@ -56,7 +69,37 @@ class _RegisterUserState extends State<RegisterUser> {
                                 const SizedBox(height: 40,),
                                 CustomTextField(controller: nameController, labelText: 'Name', obscureText: false, boxHeight: 55,),
                                 const SizedBox(height: 20,),
-                                CustomTextField(controller: emailController, labelText: 'Email', hintText: 'Enter your IITK email Id', obscureText: false, boxHeight: 55,),
+                                SizedBox(
+                                  height: 70,
+                                  child: TextField(
+                                    controller: emailController,
+                                    style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                                    keyboardType: TextInputType.emailAddress,
+                                    onChanged: _validateInput,
+                                    decoration: InputDecoration(
+                                      fillColor: Colors.green,
+                                      labelText: 'Email',
+                                      errorText: _errorText,
+                                      labelStyle: const TextStyle(fontSize: 14, color: Colors.white),
+                                      hintText: 'Enter your IITK email Id',
+                                      hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
+                                      enabledBorder: const OutlineInputBorder(
+                                        borderSide: BorderSide(color: Colors.white, width: 2,),
+                                      ),
+                                      focusedErrorBorder: const OutlineInputBorder(
+                                        borderSide: BorderSide(color: Colors.red, width: 2,),
+                                      ),
+                                      errorBorder: const OutlineInputBorder(
+                                        borderSide: BorderSide(color: Colors.red, width: 2,),
+                                      ),
+                                      focusedBorder: const OutlineInputBorder(
+                                        borderSide: BorderSide(color: Colors.white, width: 2,),
+                                      ),
+                                      filled: true,
+                                    ),
+                                  ),
+                                ),
+                                // CustomTextField(controller: emailController, labelText: 'Email', hintText: 'Enter your IITK email Id', obscureText: false, boxHeight: 55,),
                                 const SizedBox(height: 20,),
                                 if(isOTPSent) CustomTextField(controller: otpController, labelText: 'OTP', hintText: 'Enter OTP', obscureText: false, boxHeight: 55, keyboardType: TextInputType.number,),
                                 if(isOTPSent) TextButton(
@@ -159,7 +202,13 @@ class _RegisterUserState extends State<RegisterUser> {
                                 await uploadImageFromGallery().then((val)=>compressedImageFile=val);
                                 setState(() {});
                               },
-                              icon: const Icon(Icons.add_a_photo_outlined,size: 40,)),
+                              icon: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.add_a_photo_outlined,size: 35,),
+                                  Text('Add Photo', style: TextStyle(fontSize: 10, color: Colors.grey.shade700),),
+                                ],
+                              )),
                         ),
                       ),
                     ],
@@ -191,7 +240,20 @@ class _RegisterUserState extends State<RegisterUser> {
     );
   }
 
+  void _validateInput(String value) {
+    setState(() {
+      if (value.isEmpty) {
+        _errorText = "Field cannot be empty!";
+      } else if (!value.contains('@iitk.ac.in')) {
+        _errorText = "Please enter a valid IITK email id!";
+      } else {
+        _errorText = null; // No error
+      }
+    });
+  }
+
   Future<void> handleRegister(String emailId, String name, String imageUrl, String otp) async {
+    if(_errorText != null || emailController.text.isEmpty) return;
     setState(() {
       isLoading=true;
     });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:travel_dost/Home/models/othersRequestModel.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
+import 'package:travel_dost/misc_widgets.dart';
 import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
 import '../../api.dart';
@@ -123,7 +124,7 @@ class _UserCardState extends State<UserCard> {
                   children: [
                     Row(
                       children: [
-                        ImageCard(height: 43, width: 43, radius: 14, imageProvider: NetworkImage(widget.requestModel.photoUrl),),
+                        ShimmerNetworkImage(imageUrl: widget.requestModel.photoUrl, width: 43, height: 43, radius: 12,),
                         SizedBox(width: 8),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,26 +159,6 @@ class _UserCardState extends State<UserCard> {
                       Text(toPlace.toUpperCase(), style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),),
                       Spacer(),
                       const SizedBox(width: 10,),
-                      if(message.isNotEmpty)
-                        Container(
-                          alignment: Alignment.center,
-                          height: 28,
-                          width: 45,
-                          decoration: BoxDecoration(
-                              border: Border.all(width: 1, color: Colors.blue.shade200),
-                              color: Colors.blue[50],
-                              borderRadius: BorderRadius.circular(20)
-                          ),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            onPressed: (){
-                              setState(() {
-                                isExpanded=!isExpanded;
-                              });
-                            },
-                            icon: Icon(Icons.message, color: Colors.blue[800],size: 18,),
-                          ),
-                        ),
                     ],),
                   ],
                 ),
@@ -188,11 +169,13 @@ class _UserCardState extends State<UserCard> {
     );
   }
   Future<void> handleSendRequest(int requestId, int senderId, int receiverId) async {
-    int statusCode = await API.sendRequest(requestId, senderId, receiverId);
-    if(statusCode==200){
-      requestStatus = 'pending';
-      setState(() {});
-    }
+    showConfirmationBottomSheet(context: context, title: "Confirm the action", message: "Send travel request to ${widget.requestModel.senderName}?", onConfirm: () async {
+      int statusCode = await API.sendRequest(requestId, senderId, receiverId);
+      if(statusCode==200){
+        requestStatus = 'pending';
+        setState(() {});
+      }
+    });
   }
 
 }

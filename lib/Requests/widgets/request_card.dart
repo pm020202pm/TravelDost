@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:travel_dost/Requests/models/ReceivedRequestModel.dart';
 import 'package:travel_dost/constants.dart';
+import 'package:travel_dost/misc_widgets.dart';
+import '../../Chat/models/chat_model.dart';
+import '../../Chat/pages/chat_screen.dart';
 import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
 import '../../Components/my_icon_button.dart';
 import '../../api.dart';
+import '../../misc_functions.dart';
 
 class RequestCard extends StatefulWidget {
   const RequestCard({super.key, required this.receivedRequestModel});
@@ -17,6 +21,7 @@ class _RequestCardState extends State<RequestCard> {
 
   bool isAcceptedLocal=false;
   String status='pending';
+  bool isNavigatingToChats = false;
 
   @override
   void initState() {
@@ -35,17 +40,17 @@ class _RequestCardState extends State<RequestCard> {
       padding: const EdgeInsets.all(8),
       child: Container(
           decoration: BoxDecoration(
-              color: Colors.grey[300],
+              color: Colors.grey[200],
               borderRadius: BorderRadius.circular(12)
           ),
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.only(left: 5, right: 0, top: 5, bottom: 5),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    ImageCard(height: 42, width: 42, radius: 15, imageProvider: NetworkImage(widget.receivedRequestModel.photoUrl),),
+                    ShimmerNetworkImage(imageUrl: widget.receivedRequestModel.photoUrl, width: 42, height: 42, radius: 15),
                     const SizedBox(width: 5),
                     SizedBox(
                       width: screenSize.width-16-4-42-8-8-45-8-45-4-16,
@@ -60,12 +65,13 @@ class _RequestCardState extends State<RequestCard> {
                     ),
                   ],
                 ),
-
-                (status=='approved' || status=='denied')
+                (status=='approved')
+                ? chatButton()
+                : (status=='denied')
                 ? Button(
-                  buttonText: (status=='approved')? 'You Accepted': 'You denied!',
-                  textColor: (status=='approved')? Colors.green[900]: Colors.grey[600],
-                  buttonBgColor: (status=='approved')? Colors.green[100]: Colors.grey[200],
+                  buttonText: 'You denied!',
+                  textColor: Colors.grey[600],
+                  buttonBgColor: Colors.grey[200],
                   onPressed: ()  {},
                   height: 30, width: 100, borderRadius: 15,
                   fontSize: 12
@@ -80,7 +86,7 @@ class _RequestCardState extends State<RequestCard> {
                         onPressed: () async {
                           await handleDenyRequest(requestId, savedUser.id, senderId);
                         },
-                        iconSize: 25, height: 40, width: 45, borderRadius: 20,
+                        iconSize: 25, height: 40, width: 40, borderRadius: 20,
                         icon: Icons.clear
                     ),
                     const SizedBox(width: 5,),
@@ -91,9 +97,10 @@ class _RequestCardState extends State<RequestCard> {
                         onPressed: ()  async {
                           await handleApproveRequest(requestId, savedUser.id, senderId);
                         },
-                        iconSize: 25, height: 40, width: 45, borderRadius: 20,
+                        iconSize: 25, height: 40, width: 40, borderRadius: 20,
                         icon: Icons.check,
                     ),
+                    const SizedBox(width: 5,),
 
                   ],
                 ),
@@ -117,5 +124,27 @@ class _RequestCardState extends State<RequestCard> {
       status='denied';
       setState(() {});
     }
+  }
+
+  Future<void> handleNavigateToChats() async {
+    isNavigatingToChats = true;
+    setState(() {});
+    dynamic data = await API.createChat(savedUser.id.toString(), widget.receivedRequestModel.senderId.toString());
+    isNavigatingToChats = false;
+    setState(() {});
+    if(data['chat']==null || data['chat']=={}) return;
+    ChatModel chatModel = ChatModel.fromJson(data['chat']);
+    pushNavigator(context, ChatScreen(chatModel: chatModel));
+  }
+
+  Widget chatButton(){
+    return IconButton(
+        onPressed: () async {
+          if(!isNavigatingToChats) await handleNavigateToChats();
+        },
+        icon: isNavigatingToChats?SizedBox(
+            width: 20,
+            height: 20,
+            child: const CircularProgressIndicator(strokeWidth: 3,)): Icon(Icons.message, color: Colors.blue,));
   }
 }

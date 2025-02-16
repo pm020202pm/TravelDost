@@ -1,8 +1,10 @@
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
 import 'package:travel_dost/firebase_options.dart';
@@ -59,6 +61,20 @@ class _MyAppState extends State<MyApp> {
     return isLoggedIn;
   }
 
+  void checkForUpdates() async {
+    try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        // Android-specific update handling
+        AppUpdateInfo updateInfo = await InAppUpdate.checkForUpdate();
+        if (updateInfo.updateAvailability == UpdateAvailability.updateAvailable && updateInfo.immediateUpdateAllowed) {
+          InAppUpdate.performImmediateUpdate();
+        }
+      }
+    } catch (e) {
+      debugPrint("Error checking for updates: $e");
+    }
+  }
+
 
 
   Future<UserModel> initialiseUser() async {
@@ -67,13 +83,14 @@ class _MyAppState extends State<MyApp> {
       id: int.parse(prefs.getString('user_id')!),
       name: prefs.getString('name') ?? '',
       email: prefs.getString('email') ?? '',
-      photoUrl: prefs.getString('photo_url')??'',
+      photoUrl: prefs.getString('photo_url')??defaultImageUrl,
     );
     return user;
   }
 
   @override
   void initState() {
+    checkForUpdates();
     getFCMToken();
     checkLoginState().then((value) => setState(() {
       isLogin = value;
@@ -88,11 +105,13 @@ class _MyAppState extends State<MyApp> {
         '/registerpage' : (context) => RegisterUser(),
         '/loginpage' : (context) => const LoginPage()
       },
+      debugShowCheckedModeBanner: false,
       title: 'TravelDost',
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: isLogin? const DashboardPage(): const LoginPage(),
+      // home: isLogin? ChatListScreen(userId: savedUser.id.toString()): const LoginPage(),
+      home: isLogin? DashboardPage(): const LoginPage(),
     );
   }
 }

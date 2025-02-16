@@ -19,6 +19,8 @@ class _LoginPageState extends State<LoginPage> {
   TextEditingController otpController = TextEditingController();
   bool isOTPSent = false;
   bool isLoading=false;
+  String? _errorText = null;
+  FocusNode focusNode = FocusNode();
 
 
   Widget inputField(String hintText, TextEditingController textController, bool keyboardTypeText){
@@ -88,7 +90,38 @@ class _LoginPageState extends State<LoginPage> {
                             const SizedBox(height: 40),
                             const Text('Sign In', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white),),
                             const SizedBox(height: 40,),
-                            CustomTextField(controller: textController, labelText: 'Email', hintText: 'Enter your IITK email Id', boxHeight: 55,),
+                            SizedBox(
+                          height: 70,
+                          child: TextField(
+                            controller: textController,
+                            style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                            keyboardType: TextInputType.emailAddress,
+                            onChanged: _validateInput,
+                            decoration: InputDecoration(
+                              fillColor: Colors.green,
+                              labelText: 'Email',
+                              errorText: _errorText,
+                              labelStyle: const TextStyle(fontSize: 14, color: Colors.white),
+                              hintText: 'Enter your IITK email Id',
+                              hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
+                              enabledBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white, width: 2,),
+                              ),
+                              // errorStyle: const TextStyle(color: Colors.red),
+                              focusedErrorBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.red, width: 2,),
+                              ),
+                              // errorBorder: const OutlineInputBorder(
+                              //   borderSide: BorderSide(color: Colors.red, width: 2,),
+                              // ),
+                              focusedBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white, width: 2,),
+                              ),
+                              filled: true,
+                            ),
+                          ),
+                        ),
+                            // CustomTextField(controller: textController, labelText: 'Email', hintText: 'Enter your IITK email Id', boxHeight: 55,),
                             if(isOTPSent) const SizedBox(height: 10,),
                             if(isOTPSent) CustomTextField(controller: otpController, labelText: 'OTP', hintText: 'Enter OTP', boxHeight: 55, keyboardType: TextInputType.number,),
                             if(isOTPSent) TextButton(
@@ -151,18 +184,35 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  void _validateInput(String value) {
+    setState(() {
+      if (value.isEmpty) {
+        _errorText = "Field cannot be empty!";
+      } else if (!value.contains('@iitk.ac.in')) {
+        _errorText = "Please enter a valid IITK email id!";
+      } else {
+        _errorText = null; // No error
+      }
+    });
+  }
+
   Future<void> handleLogin(String emailId) async {
-    if(textController.text.isEmpty) {
-      errorSnackMsg('Please enter email');
-      return;
-    }
+    if(_errorText != null || textController.text.isEmpty) return;
     setState(() {
       isLoading=true;
     });
+    int statusCode = await API.checkUserExists(emailId);
+    if(statusCode == 404) {
+      errorSnackMsg('Please register first!');
+      pushReplacementNavigator(context, RegisterUser());
+      isLoading=false;
+      return;
+    }
     if(!isOTPSent) {
       int value = await API.sendOTP(textController.text);
       if(value == 200) {
         isOTPSent = true;
+        focusNode.unfocus();
       } else if (value == 402) {
         errorSnackMsg('Enter valid email id');
       }

@@ -1,4 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+import 'package:shimmer/shimmer.dart';
 
 Widget customText(String text, double fontSize, FontWeight fontWeight, Color color, double? height) {
   return Text(text,
@@ -10,6 +13,19 @@ Widget customText(String text, double fontSize, FontWeight fontWeight, Color col
         height: height ?? 1,
       ),
       overflow: TextOverflow.ellipsis);
+}
+Widget emptyLottieAnimation(){
+  return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(height: 130,),
+          Lottie.asset('assets/whale.json'),
+          const Text('You haven’t joined any rides yet!'),
+          const Text('Adventure awaits—why not start now? 🚀'),
+        ],
+      )
+  );
 }
 
 Widget mediaIcons(IconData icon, Color iconColor, double iconSize, String url) {
@@ -101,6 +117,72 @@ class OctagonalButton extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class OctagonalIconButton extends StatelessWidget {
+  const OctagonalIconButton({super.key, required this.onTap, required this.icon, required this.iconColor, required this.bgColor});
+  final Function() onTap;
+  final IconData icon;
+  final Color iconColor;
+  final Color bgColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          border: Border.all(width: 1, color: bgColor),
+          borderRadius: BorderRadius.circular(10),
+          color: bgColor.withOpacity(0.1),
+          // color: bgColor,
+        ),
+        child: Icon(icon, color: iconColor,),
+
+      ),
+    );
+  }
+}
+
+
+class ShimmerNetworkImage extends StatelessWidget {
+  final String imageUrl;
+  final double width;
+  final double height;
+  final double radius;
+
+  const ShimmerNetworkImage({
+    Key? key,
+    required this.imageUrl,
+    required this.width,
+    required this.height,
+    required this.radius,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: CachedNetworkImage(
+        imageUrl: imageUrl,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        placeholder: (context, url) => Shimmer.fromColors(
+          baseColor: Colors.grey[300]!,
+          highlightColor: Colors.grey[100]!,
+          child: Container(
+            width: width,
+            height: height,
+            color: Colors.white,
+          ),
+        ),
+        errorWidget: (context, url, error) => Icon(Icons.error, size: width * 0.5),
       ),
     );
   }

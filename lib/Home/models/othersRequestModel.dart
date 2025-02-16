@@ -1,4 +1,6 @@
 
+import 'package:travel_dost/constants.dart';
+
 class OthersRequestModel{
   int sender_id;
   String senderName;
@@ -36,7 +38,7 @@ class OthersRequestModel{
       fromPlace: json['from_place']??'from_place',
       toPlace: json['to_place']??'to_place',
       message: json['message']??'',
-      photoUrl: json['photo_url']??'',
+      photoUrl: json['photo_url']??defaultImageUrl,
       requestStatus: json['request_status']??'none'
     );
   }

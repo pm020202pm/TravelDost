@@ -15,23 +15,22 @@ class CustomTextField extends StatelessWidget {
       child: TextField(
         obscureText: obscureText??false,
         controller: controller,
-        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+        style: TextStyle(color: Colors.black, fontSize: 14, fontWeight: FontWeight.w500),
         keyboardType: keyboardType??TextInputType.text,
         decoration: InputDecoration(
-          fillColor: Colors.green,
           labelText: labelText,
           labelStyle: const TextStyle(fontSize: 14, color: Colors.white),
           hintText: hintText,
-          hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
+          hintStyle: const TextStyle(fontSize: 13, color: Colors.grey),
           enabledBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.white, width: 2,),
-            // borderRadius: BorderRadius.all(Radius.circular(20)),
+            borderSide: BorderSide(color: Colors.grey, width: 2,),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
           focusedBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.white, width: 2,),
-            // borderRadius: BorderRadius.all(Radius.circular(10)),
+            borderSide: BorderSide(color: Colors.blue, width: 1,),
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
-          filled: true,
+          // filled: true,
         ),
       ),
     );

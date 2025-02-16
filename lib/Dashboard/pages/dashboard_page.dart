@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:travel_dost/Home/pages/home_page.dart';
+import '../../Chat/pages/chat_list_screen.dart';
 import '../../constants.dart';
 import '../../Pending/pages/pending_tab.dart';
 import '../../Profile/pages/profile_tab.dart';
@@ -25,9 +26,10 @@ class _DashboardPageState extends State<DashboardPage> {
           ? HomePage()
           : (index == 1)
           ? const AcceptedTab()
-          : (index == 2)
-          ? const PendingTab()
-          : const AboutPage(),
+          : (index == 3)
+          ? const AboutPage()
+          : ChatListScreen(),
+
       floatingActionButton: Padding(
         padding: const EdgeInsets.all(10),
         child: Container(
@@ -49,8 +51,22 @@ class _DashboardPageState extends State<DashboardPage> {
             children: [
               customStyledNavButton(0, "Home", Icons.home),
               customStyledNavButton(1, "Requests", Icons.people),
-              customStyledNavButton(2, "Pending", Icons.pending),
+              // customStyledNavButton(2, "Pending", Icons.pending),
+              customStyledNavButton(4, "Chats", Icons.chat),
+              // Container(
+              //   width: 25,
+              //   height: 25,
+              //   decoration: BoxDecoration(
+              //     borderRadius: BorderRadius.circular(40),
+              //     color: dark? Colors.grey.shade900:Colors.white,
+              //     image: DecorationImage(
+              //       image: NetworkImage(savedUser.photoUrl??defaultImageUrl),
+              //       fit: BoxFit.cover,
+              //     ),
+              //   ),
+              // ),
               customStyledNavButton(3, "About", Icons.account_circle_rounded),
+
             ],
           ),
         ),

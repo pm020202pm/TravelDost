@@ -12,23 +12,23 @@ class _ScrollHourState extends State<ScrollHour> {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 40,
-      height: 75,
+      height: 90,
       child: ListWheelScrollView(
-        itemExtent: 25,
-        diameterRatio: 1.1,
+        itemExtent: 38,
+        diameterRatio: 1.2,
         physics: const FixedExtentScrollPhysics(),
         children: hours.map((item) {
           return Center(
             child: Text(
               item,
-              style: const TextStyle(fontSize: 25),
+              style: const TextStyle(fontSize: 28),
             ),
           );
         }).toList(),
         onSelectedItemChanged: (index) {
-          setState(() {
+          // setState(() {
             selectedHour = index;
-          });
+          // });
         },
       ),
     );
@@ -45,24 +45,23 @@ class _ScrollMinuteState extends State<ScrollMinute> {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 40,
-      height: 75,
+      height: 90,
       child: ListWheelScrollView(
-        itemExtent: 25,
-        diameterRatio: 1.1,
+        itemExtent: 38,
+        diameterRatio: 1.2,
         physics: const FixedExtentScrollPhysics(),
         children: minutes.map((item) {
           return Center(
             child: Text(
               item,
-              style: const TextStyle(fontSize: 25),
+              style: const TextStyle(fontSize: 28),
             ),
           );
         }).toList(),
         onSelectedItemChanged: (index) {
-          setState(() {
-            selectedMinute = index;
-          });
-          print(minutes[selectedMinute]);
+          selectedMinute = index;
+          // setState(() {});
+          // print(minutes[selectedMinute]);
         },
       ),
     );
