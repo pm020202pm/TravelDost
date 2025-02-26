@@ -21,6 +21,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
   @override
   Widget build(BuildContext context) {
     Size screenSize = MediaQuery.of(context).size;
+    String imageUrl = '${savedUser.photoUrl}&t=${DateTime.now().millisecondsSinceEpoch}';
 
     if(widget.isLoading){
       return Padding(
@@ -87,9 +88,9 @@ class _MyRequestCardState extends State<MyRequestCard> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            ShimmerNetworkImage(imageUrl: savedUser.photoUrl, width: 45, height: 45, radius: 10),
+            ShimmerNetworkImage(imageUrl: imageUrl, width: 45, height: 45, radius: 10),
             SizedBox(
-              width: screenSize.width-16-8-50-8-8-44-8-16,
+              width: screenSize.width-16-8-50-8-44-8-16,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

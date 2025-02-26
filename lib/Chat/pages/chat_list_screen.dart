@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:travel_dost/Chat/models/chat_model.dart';
 import 'package:travel_dost/constants.dart';
 import '../../misc_widgets.dart';
+import '../../socket_service.dart';
+import '../models/message_model.dart';
 import '../widgets/chatCard.dart';
 import '../services/chat_service.dart';
 
@@ -16,11 +18,24 @@ class _ChatListScreenState extends State<ChatListScreen> {
   final ChatService chatService = ChatService();
   List<dynamic> chats = [];
   bool isLoading =true;
+  final SocketService socketService = SocketService();
 
   @override
   void initState() {
     super.initState();
     loadChats();
+    socketService.connect(savedUser.id.toString());
+    socketService.listenToMessages((data) {
+      MessageModel newMessage = MessageModel.fromJson(data);
+      for(int i=0;i<chats.length;i++){
+        if(mounted && chats[i]['id']==newMessage.chatId){
+          setState(() {
+            chats[i]['last_message'] = newMessage.messageText;
+          });
+          break;
+        }
+      }
+    });
   }
 
   void loadChats() async {
@@ -28,6 +43,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
     chats = data;
     isLoading = false;
     if(mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    print('disposing chat list screen');
+    socketService.socket.off("receive_message");
+    socketService.disconnect();
+    super.dispose();
   }
 
   @override
@@ -56,7 +79,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ],
           ))
               : chats.isEmpty
-              ? emptyLottieAnimation()
+              ? emptyLottieAnimation(context,230,'No chats to display!','')
               : Expanded(
             child: ListView.builder(
               itemCount: chats.length,
@@ -72,3 +95,5 @@ class _ChatListScreenState extends State<ChatListScreen> {
     );
   }
 }
+
+

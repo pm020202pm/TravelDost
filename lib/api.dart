@@ -97,7 +97,7 @@ class API{
     }
   }
 
-  static Future<void> registerUser(String emailId, String name, String imageUrl, String otp, BuildContext context) async {
+  static Future<void> registerUser(String emailId, String name, String imageUrl, String otp, String gender,BuildContext context) async {
     if(name.isEmpty) {
       errorSnackMsg('Please enter name');
       return;
@@ -122,7 +122,8 @@ class API{
           'name' : name.toUpperCase(),
           'otp' : otp,
           'photo_url' : imageUrl,
-          'fcm' : fcm
+          'fcm' : fcm,
+          'gender':gender.toUpperCase()
         }),
       );
       if (response.statusCode == 200) {
@@ -144,7 +145,7 @@ class API{
     }
   }
 
-  static Future<int> createRequest(int userId, String travelTime, String travelDate, String vehicle, String fromPlace, String toPlace, String msg) async {
+  static Future<int> createRequest(int userId, String travelTime, String travelDate, String vehicle, String fromPlace, String toPlace, String msg,List<String> visibility, List<String> genderVisibility) async {
     Map<String, dynamic> data = {
       'user_id' : userId,
       "time": travelTime,
@@ -152,7 +153,9 @@ class API{
       "vehicle": vehicle,
       "from": fromPlace,
       "to": toPlace,
-      "message": msg
+      "message": msg,
+      "visibility":visibility,
+      "genderVisibility":genderVisibility
     };
     try{
       final res = await http.post(

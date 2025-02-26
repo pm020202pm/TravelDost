@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:travel_dost/constants.dart';
 import 'dart:io';
 import '../../Components/Image_card.dart';
@@ -22,6 +23,8 @@ class _RegisterUserState extends State<RegisterUser> {
   File? compressedImageFile;
   bool isLoading = false;
   String? _errorText = null;
+  String otp = '';
+  String gender='Male';
 
   @override
   Widget build(BuildContext context) {
@@ -60,52 +63,158 @@ class _RegisterUserState extends State<RegisterUser> {
                               )
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 18),
+                            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 25),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const SizedBox(height: 40),
                                 const Text('Sign Up', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white),),
                                 const SizedBox(height: 40,),
-                                CustomTextField(controller: nameController, labelText: 'Name', obscureText: false, boxHeight: 55,),
-                                const SizedBox(height: 20,),
-                                SizedBox(
-                                  height: 70,
-                                  child: TextField(
-                                    controller: emailController,
-                                    style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-                                    keyboardType: TextInputType.emailAddress,
-                                    onChanged: _validateInput,
-                                    decoration: InputDecoration(
-                                      fillColor: Colors.green,
-                                      labelText: 'Email',
-                                      errorText: _errorText,
-                                      labelStyle: const TextStyle(fontSize: 14, color: Colors.white),
-                                      hintText: 'Enter your IITK email Id',
-                                      hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
-                                      enabledBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Colors.white, width: 2,),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: Colors.white, width: 1.5),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(12),
+                                          child: TextField(
+                                            controller: nameController,
+                                            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                                            keyboardType: TextInputType.emailAddress,
+                                            decoration: InputDecoration(
+                                              border: InputBorder.none,
+                                              hintText: 'Enter your name',
+                                              hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                      focusedErrorBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Colors.red, width: 2,),
-                                      ),
-                                      errorBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Colors.red, width: 2,),
-                                      ),
-                                      focusedBorder: const OutlineInputBorder(
-                                        borderSide: BorderSide(color: Colors.white, width: 2,),
-                                      ),
-                                      filled: true,
-                                    ),
+                                    ],
                                   ),
                                 ),
-                                // CustomTextField(controller: emailController, labelText: 'Email', hintText: 'Enter your IITK email Id', obscureText: false, boxHeight: 55,),
                                 const SizedBox(height: 20,),
-                                if(isOTPSent) CustomTextField(controller: otpController, labelText: 'OTP', hintText: 'Enter OTP', obscureText: false, boxHeight: 55, keyboardType: TextInputType.number,),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: Colors.white, width: 1.5),
+                                  ),
+                                  child: Row(
+                                    // mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('Select Gender',style:TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),),
+                                      Spacer(),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 0,vertical: 6),
+                                        child: Container(
+                                          height: 36,
+                                          width: 115,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(6),
+                                            color: Colors.white,
+                                          ),
+
+                                          child: DropdownButton<String>(
+                                            alignment: Alignment.center,
+                                            borderRadius: BorderRadius.circular(10),
+                                              focusColor: Colors.black,
+                                              enableFeedback: false,
+                                              dropdownColor: Colors.white,
+                                              underline: SizedBox.shrink(),
+                                              icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.green),
+                                              value: gender,
+                                              hint: Text('Gender'),
+                                              items: ['Male','Female'].map((String val){
+                                                return DropdownMenuItem<String>(
+                                                value:val,
+                                                child:Text(val,style:TextStyle(color: Colors.green, fontSize: 13, fontWeight: FontWeight.w600),)
+                                                );
+                                              }).toList(),
+                                              onChanged: (String? val){
+                                                gender=val!;
+                                                setState(() {});
+                                              }
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 20,),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.green,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: Colors.white, width: 1.5),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(12),
+                                          child: TextField(
+                                            controller: emailController,
+                                            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                                            keyboardType: TextInputType.emailAddress,
+                                            decoration: InputDecoration(
+                                              border: InputBorder.none,
+                                              hintText: 'Enter your IITK Username',
+                                              hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 4,),
+                                      Container(
+                                          height: 36,
+                                          width: 85,
+                                          alignment: Alignment.center,
+                                          // padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.only(topRight: Radius.circular(6), bottomRight: Radius.circular(6)),
+                                          ),
+                                          child: Text('@iitk.ac.in', style: TextStyle(color: Colors.green, fontSize: 15, fontWeight: FontWeight.w600))
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 20,),
+                                if(isOTPSent) PinCodeTextField(
+                                  appContext: context,
+                                  length: 6,
+                                  keyboardType: TextInputType.number,
+                                  animationType: AnimationType.fade,
+                                  pinTheme: PinTheme(
+                                    shape: PinCodeFieldShape.box,
+                                    borderWidth: 1,
+                                    selectedBorderWidth:2,
+                                    inactiveBorderWidth: 1,
+                                    borderRadius: BorderRadius.circular(10),
+                                    fieldHeight: 50,
+                                    fieldWidth: 40,
+                                    activeFillColor: Colors.green.shade100,
+                                    selectedFillColor: Colors.green.shade50,
+                                    inactiveFillColor: Colors.green.shade100,
+                                  ),
+                                  enableActiveFill: true,
+                                  onChanged: (value) {
+                                    otp = value;
+                                  },
+                                ),
                                 if(isOTPSent) TextButton(
                                     onPressed: () async {
                                       isOTPSent = false;
-                                      await handleRegister(emailController.text, nameController.text, imageUrl, otpController.text);
+                                      String emailId = emailController.text.replaceAll(' ', '')+'@iitk.ac.in';
+                                      await handleRegister(emailId, nameController.text, imageUrl, otp);
                                   }, child: const Text('Resend OTP', style: TextStyle(color: Colors.white),)),
                                 const SizedBox(height: 30,),
                                 Row(
@@ -118,7 +227,8 @@ class _RegisterUserState extends State<RegisterUser> {
                                       textColor: Colors.black,
                                       buttonBgColor: Colors.white,
                                       onPressed:() async {
-                                        await handleRegister(emailController.text, nameController.text, imageUrl, otpController.text);
+                                        String emailId = emailController.text.replaceAll(' ', '')+'@iitk.ac.in';
+                                        await handleRegister(emailId, nameController.text, imageUrl, otp);
                                         },
                                       height: 50,
                                       width: screenSize.width*0.7,
@@ -253,7 +363,14 @@ class _RegisterUserState extends State<RegisterUser> {
   }
 
   Future<void> handleRegister(String emailId, String name, String imageUrl, String otp) async {
-    if(_errorText != null || emailController.text.isEmpty) return;
+    if(nameController.text.isEmpty){
+      errorSnackMsg('Please enter name');
+      return;
+    }
+    if(emailController.text.isEmpty){
+      errorSnackMsg('Please enter username');
+      return;
+    }
     setState(() {
       isLoading=true;
     });
@@ -262,18 +379,18 @@ class _RegisterUserState extends State<RegisterUser> {
       if(value == 200) {
         isOTPSent = true;
       }else if (value == 402) {
-        errorSnackMsg('Enter valid email id');
+        errorSnackMsg('Enter valid username');
       }
     } else {
       if(otp.isEmpty) {
         errorSnackMsg('Please enter OTP');
         return;
       }
-      if(compressedImageFile!=null) await getImageUrl(compressedImageFile!).then((val)=>imageUrl=val);
-      await API.registerUser(emailId, name, imageUrl, otp, context);
+      if(compressedImageFile!=null) await getImageUrl(compressedImageFile!,emailId).then((val)=>imageUrl=val);
+      await API.registerUser(emailId, name, imageUrl, otp, gender, context);
     }
     isLoading=false;
-    setState(() {});
+    if(mounted) setState(() {});
   }
 }
 

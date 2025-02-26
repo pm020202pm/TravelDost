@@ -84,6 +84,7 @@ class _MyAppState extends State<MyApp> {
       name: prefs.getString('name') ?? '',
       email: prefs.getString('email') ?? '',
       photoUrl: prefs.getString('photo_url')??defaultImageUrl,
+      gender: prefs.getString('gender')??'',
     );
     return user;
   }

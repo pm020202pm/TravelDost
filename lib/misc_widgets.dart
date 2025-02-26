@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:travel_dost/constants.dart';
 
 Widget customText(String text, double fontSize, FontWeight fontWeight, Color color, double? height) {
   return Text(text,
@@ -14,18 +15,27 @@ Widget customText(String text, double fontSize, FontWeight fontWeight, Color col
       ),
       overflow: TextOverflow.ellipsis);
 }
-Widget emptyLottieAnimation(){
+Widget emptyLottieAnimation(BuildContext context, double height,String s1,String s2){
+  Size size = MediaQuery.of(context).size;
+  print(size.height);
   return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(height: 130,),
-          Lottie.asset('assets/whale.json'),
-          const Text('You haven’t joined any rides yet!'),
-          const Text('Adventure awaits—why not start now? 🚀'),
-        ],
+      child: Container(
+        height: size.height-height,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // SizedBox(height: 130,),
+            Lottie.asset('assets/whale.json'),
+            Text(s1),
+            Text(s2),
+          ],
+        ),
       )
   );
+}
+
+Widget gap(double height, double width) {
+  return SizedBox(height: height, width: width);
 }
 
 Widget mediaIcons(IconData icon, Color iconColor, double iconSize, String url) {
@@ -182,7 +192,7 @@ class ShimmerNetworkImage extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        errorWidget: (context, url, error) => Icon(Icons.error, size: width * 0.5),
+        errorWidget: (context, url, error) => Image.network(defaultImageUrl),
       ),
     );
   }

@@ -32,23 +32,7 @@ String formatTime12Hour(String time24) {
 
 String formatTimestamp(String timestamp) {
   DateTime dateTime = DateTime.parse(timestamp).toLocal();
-  DateTime now = DateTime.now();
-  DateTime yesterday = now.subtract(Duration(days: 1));
-
-  if (dateTime.year == now.year &&
-      dateTime.month == now.month &&
-      dateTime.day == now.day) {
-    // Return time if it's today
-    return DateFormat('hh:mm a').format(dateTime);
-  } else if (dateTime.year == yesterday.year &&
-      dateTime.month == yesterday.month &&
-      dateTime.day == yesterday.day) {
-    // Return "Yesterday" if it's from yesterday
-    return "Yesterday";
-  } else {
-    // Otherwise, return the date in "dd MMM yyyy" format
-    return DateFormat('dd MMM yyyy').format(dateTime);
-  }
+  return DateFormat('h:mm a').format(dateTime);
 }
 
 
@@ -78,6 +62,14 @@ void successSnackMsg(String message) {
       fontSize: 16.0);
 }
 
+String capitalizeEachWord(String text) {
+  return text
+      .split(' ') // Split by spaces
+      .map((word) => word.isNotEmpty
+      ? word[0].toUpperCase() + word.substring(1).toLowerCase()
+      : '') // Capitalize first letter & lowercase rest
+      .join(' '); // Join back into a string
+}
 Future<void> saveLoginState(UserModel user, String token) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   await prefs.setString('user_id', user.id.toString());
@@ -86,6 +78,7 @@ Future<void> saveLoginState(UserModel user, String token) async {
   await prefs.setString('photo_url', user.photoUrl);
   await prefs.setBool('isLoggedIn', true);
   await prefs.setString('token', token);
+  await prefs.setString('gender', user.gender);
 }
 
 Future<String?> getFCMToken() async {
@@ -108,9 +101,9 @@ Future<File?> uploadImageFromGallery() async {
   return null;
 }
 
-Future<String> getImageUrl(File compressedImage) async {
+Future<String> getImageUrl(File compressedImage,String emailId) async {
   try {
-    Reference storageReference = FirebaseStorage.instance.ref().child('images').child(DateTime.now().microsecondsSinceEpoch.toString());
+    Reference storageReference = FirebaseStorage.instance.ref().child('images').child(emailId);
     UploadTask uploadTask = storageReference.putFile(compressedImage);
     TaskSnapshot taskSnapshot = await uploadTask;
     String uploadedImage = await taskSnapshot.ref.getDownloadURL();

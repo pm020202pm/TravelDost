@@ -44,12 +44,11 @@ class _AcceptedTabState extends State<AcceptedTab> {
             isLoading
             ? Center(child: Column(
               children: [
-                SizedBox(height: 200,),
                 CircularProgressIndicator(),
               ],
             ))
             : myReceivedRequests.isEmpty
-            ? emptyLottieAnimation()
+            ? emptyLottieAnimation(context,220,'You haven’t joined any rides yet!','Adventure awaits—why not start now? 🚀')
             : Expanded(
               child: ListView.builder(
                   itemCount: myReceivedRequests.length,

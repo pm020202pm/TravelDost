@@ -17,18 +17,21 @@ class CreateRequestPage extends StatefulWidget {
 
 class _CreateRequestPageState extends State<CreateRequestPage> {
 
-  String name = '';
-  String time = ''; String date = '';
-  String imageUrl = '';
-  String fromPlace = ''; String vehicle = ''; String toPlace = '';
-  bool isDeleted=false;
+  // String name = '';
+  // String time = ''; String date = '';
+  // String imageUrl = '';
+  // String fromPlace = ''; String vehicle = ''; String toPlace = '';
+  // bool isDeleted=false;
   String? _selectedItem='Auto';
-  late String deleteID;
+  // late String deleteID;
   // bool isSmallExpanded = true;
   final TextEditingController fromController = TextEditingController();
   final TextEditingController toController = TextEditingController();
   final TextEditingController detailsController = TextEditingController();
   DateTime selectedDate = DateTime.now();
+  List<String> visibility=['ALL'];
+  List<String> genderVisibility=['ALL'];
+
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +156,7 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Select Date :', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.grey.shade700),),
+                        Text('Select Date: ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.grey.shade700),),
                         SizedBox(
                           height: 38,
                           child: Stack(
@@ -177,6 +180,34 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
                       ],
                     ),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Visible to:', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.grey.shade700),),
+                        Row(
+                          children: [
+                            visibilityChips('ALL'),
+                            visibilityChips('Y21'),
+                            visibilityChips('Y22'),
+                            visibilityChips('Y23'),
+                            visibilityChips('Y24'),
+                          ],
+                        ),
+                        SizedBox(height: 2,),
+                        Divider(),
+                        // Text('Visible to:', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.grey.shade700),),
+                        Row(
+                          children: [
+                            genderVisibilityChips('ALL'),
+                            genderVisibilityChips('MALE'),
+                            genderVisibilityChips('FEMALE'),
+                          ],
+                        )
+                      ],
+                    ),
+                  )
                 ],
               ),
               const SizedBox(height: 30,),
@@ -202,6 +233,55 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
     );
   }
 
+
+  Widget visibilityChips(String value){
+    return Padding(
+      padding: const EdgeInsets.only(right: 8,top: 8),
+      child: InkWell(
+        onTap:(){
+          if(!visibility.contains(value)){
+            visibility.add(value);
+          }
+          else{
+            visibility.remove(value);
+          }
+          if(mounted) setState(() {});
+          print(visibility);
+        },
+        child: Container(
+          padding: EdgeInsets.all(8),
+          decoration:BoxDecoration(
+              color:visibility.contains(value)? Colors.blue.shade100:Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(width: 1,color: visibility.contains(value)? Colors.blue.shade400:Colors.grey.shade400)
+          ),
+          child: Text(value, style: TextStyle(color: visibility.contains(value)? Colors.blue.shade800:Colors.grey.shade700),),
+        ),
+      ),
+    );
+  }
+  Widget genderVisibilityChips(String value){
+    return Padding(
+      padding: const EdgeInsets.only(right: 8,top: 8),
+      child: InkWell(
+        onTap:(){
+          genderVisibility.clear();
+          genderVisibility.add(value);
+          if(mounted) setState(() {});
+          print(genderVisibility);
+        },
+        child: Container(
+          padding: EdgeInsets.all(8),
+          decoration:BoxDecoration(
+              color:genderVisibility.contains(value)? Colors.blue.shade100:Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(width: 1,color: genderVisibility.contains(value)? Colors.blue.shade400:Colors.grey.shade400)
+          ),
+          child: Text(value, style: TextStyle(color: genderVisibility.contains(value)? Colors.blue.shade800:Colors.grey.shade700),),
+        ),
+      ),
+    );
+  }
   Future<void> handleCreateRequest() async {
     if(fromController.text.isEmpty || toController.text.isEmpty){
       errorSnackMsg('Please enter all details!');
@@ -209,7 +289,7 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
     }
     String travelTime = '${hours[selectedHour]}:${minutes[selectedMinute]}:00';
     String travelDate = '${selectedDate.year}-${selectedDate.month}-${selectedDate.day}';
-    int statusCode = await API.createRequest(savedUser.id, travelTime, travelDate, _selectedItem!, fromController.text, toController.text, detailsController.text);
+    int statusCode = await API.createRequest(savedUser.id, travelTime, travelDate, _selectedItem!, fromController.text, toController.text, detailsController.text,visibility,genderVisibility);
     if(statusCode==200){
       pushReplacementNavigator(context, const DashboardPage());
     }
