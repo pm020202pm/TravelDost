@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../constants.dart';
 
 class ScrollHour extends StatefulWidget {
@@ -26,9 +25,8 @@ class _ScrollHourState extends State<ScrollHour> {
           );
         }).toList(),
         onSelectedItemChanged: (index) {
-          // setState(() {
-            selectedHour = index;
-          // });
+          selectedHour = index;
+          print(selectedHour);
         },
       ),
     );
@@ -60,8 +58,7 @@ class _ScrollMinuteState extends State<ScrollMinute> {
         }).toList(),
         onSelectedItemChanged: (index) {
           selectedMinute = index;
-          // setState(() {});
-          // print(minutes[selectedMinute]);
+          print(selectedMinute);
         },
       ),
     );

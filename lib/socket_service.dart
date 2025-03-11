@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
-import 'package:travel_dost/api.dart';
+import 'package:travel_dost/encryption.dart';
+import 'Login/services/login_services.dart';
 
 class SocketService {
   late IO.Socket socket;
@@ -21,37 +23,40 @@ class SocketService {
     });
 
     socket.onDisconnect((_) {
-      print("❌ Disconnected from WebSocket. Retrying...");
-      socket.connect();  // Reconnect on disconnection
+      socket.connect();
     });
 
     socket.onConnectError((data) => print("⚠️ Connection Error: $data"));
     socket.onError((data) => print("🚨 Socket Error: $data"));
   }
 
-  void sendMessage(String chatId, String senderId, String receiverId, String message) {
+  Future<void> sendMessage(String chatId, String senderId, String receiverId, String message, String encryptedAESKey, String iv) async {
     if (socket.connected) {
       socket.emit("send_message", {
         "chatId": chatId,
         "senderId": senderId,
         "receiverId": receiverId,
-        "message": message
+        "message": message,
+        "encryptedAESKey": encryptedAESKey,
+        "iv": iv
       });
-      print("📤 Message sent: $message");
     } else {
-      print("⚠️ Message not sent. WebSocket is disconnected.");
+      if(kDebugMode){
+        print("⚠️ Message not sent. WebSocket is disconnected.");
+      }
     }
   }
 
   void listenToMessages(Function(dynamic) callback) {
     socket.on("receive_message", (data) {
-      print("📩 New message received: $data");
       callback(data);
     });
   }
 
   void disconnect() {
     socket.disconnect();
-    print("🔌 WebSocket Disconnected");
+    if(kDebugMode){
+      print("🔌 WebSocket Disconnected");
+    }
   }
 }

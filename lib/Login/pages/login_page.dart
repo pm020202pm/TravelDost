@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:travel_dost/Login/pages/register_page.dart';
+import 'package:travel_dost/Login/services/login_services.dart';
+import 'package:travel_dost/Login/widgets/userNameTextField.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import '../../Components/button.dart';
-import '../../Components/custom_textfield.dart';
-import '../../api.dart';
+import '../widgets/otpField.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -101,21 +101,7 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               child: Row(
                                 children: [
-                                  Expanded(
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: TextField(
-                                        controller: textController,
-                                        style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-                                        keyboardType: TextInputType.emailAddress,
-                                        decoration: InputDecoration(
-                                          border: InputBorder.none,
-                                          hintText: 'Enter your IITK Username',
-                                          hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                  Expanded(child: UserNameTextField(userNameController: textController)),
                                   Container(
                                       height: 36,
                                       width: 85,
@@ -131,29 +117,8 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
 
-                            if(isOTPSent) const SizedBox(height: 10,),
-                            if(isOTPSent) PinCodeTextField(
-                                appContext: context,
-                                length: 6,
-                                keyboardType: TextInputType.number,
-                                animationType: AnimationType.fade,
-                                pinTheme: PinTheme(
-                                  shape: PinCodeFieldShape.box,
-                                  borderWidth: 1,
-                                  selectedBorderWidth:2,
-                                  inactiveBorderWidth: 1,
-                                  borderRadius: BorderRadius.circular(10),
-                                  fieldHeight: 50,
-                                  fieldWidth: 40,
-                                  activeFillColor: Colors.green.shade100,
-                                  selectedFillColor: Colors.green.shade50,
-                                  inactiveFillColor: Colors.green.shade100,
-                                ),
-                                enableActiveFill: true,
-                                onChanged: (value) {
-                                  otp = value;
-                                },
-                            ),
+                            if(isOTPSent) const SizedBox(height: 20,),
+                            if(isOTPSent) OTPField(onOTPChange: (val){otp=val;}),
                             if(isOTPSent) TextButton(
                               onPressed: () async {
                                 isOTPSent = false;
@@ -239,7 +204,7 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {
       isLoading=true;
     });
-    int statusCode = await API.checkUserExists(emailId);
+    int statusCode = await LoginServices.checkUserExists(emailId);
     if(statusCode == 404) {
       errorSnackMsg('Please register first!');
       pushReplacementNavigator(context, RegisterUser());
@@ -247,7 +212,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     if(!isOTPSent) {
-      int value = await API.sendOTP(emailId);
+      int value = await LoginServices.sendOTP(emailId);
       if(value == 200) {
         isOTPSent = true;
         focusNode.unfocus();
@@ -255,7 +220,7 @@ class _LoginPageState extends State<LoginPage> {
         errorSnackMsg('Enter valid username');
       }
     } else {
-      await API.loginUser(emailId, otp,context);
+      await LoginServices.loginUser(emailId, otp,context);
     }
     isLoading=false;
     setState(() {});

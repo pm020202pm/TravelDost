@@ -1,58 +1,89 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:travel_dost/Chat/models/chat_model.dart';
-import 'package:travel_dost/misc_functions.dart';
-import 'package:travel_dost/misc_widgets.dart';
-
+import 'package:travel_dost/encryption.dart';
+import '../../misc_functions.dart';
+import '../../misc_widgets.dart';
+import '../models/chat_model.dart';
+import 'package:flutter/material.dart';
 import '../pages/chat_screen.dart';
 
-class ChatCard extends StatelessWidget {
-  ChatCard({super.key, required this.chatModel});
+class ChatCard extends StatefulWidget {
   final ChatModel chatModel;
+  ChatCard({super.key, required this.chatModel});
+
+  @override
+  _ChatCardState createState() => _ChatCardState();
+}
+
+class _ChatCardState extends State<ChatCard> {
+  String decryptedMessage = "...";
+  bool isError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Encryption.decryptMessage(widget.chatModel.encryptedAESKey, widget.chatModel.lastMessage, widget.chatModel.iv).then((value) {
+      if(mounted) setState(() {
+        decryptedMessage = value;
+      });
+    }).catchError((e) {
+      print(e.toString());
+      if(mounted) setState(() {
+        decryptedMessage = "Error!";
+        isError = true;
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    print(chatModel.updatedAt.toString());
-    String lastMessageTime = formatDate2(chatModel.updatedAt.toString());
+    String lastMessageTime = formatDate2(widget.chatModel.updatedAt.toString());
     Size size = MediaQuery.of(context).size;
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
+
+    return Material(
+      color: Colors.transparent,
       child: InkWell(
-        onTap: (){
+        onTap: () {
           HapticFeedback.lightImpact();
-          pushNavigator(context, ChatScreen(chatModel: chatModel,));
+          Future.delayed(const Duration(milliseconds: 300), () => pushNavigator(context, ChatScreen(chatModel: widget.chatModel)));
         },
         child: Container(
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: Colors.grey[200],
+            // color: Colors.grey[200],
             borderRadius: BorderRadius.circular(16),
           ),
           child: Padding(
             padding: const EdgeInsets.all(5.0),
             child: Row(
               children: [
-                ShimmerNetworkImage(imageUrl: chatModel.photoUrl, width: 50, height: 50, radius: 30),
-                SizedBox(width: 10,),
+                ShimmerNetworkImage(imageUrl: widget.chatModel.photoUrl, width: 50, height: 50, radius: 30),
+                SizedBox(width: 10),
                 Container(
-                  width: size.width-8-8-5-50-10-5-8-8-8,
+                  width: size.width-19-50-10-19,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-
                           Container(
-                              width: size.width-8-8-5-50-10-5-8-8-8-70,
-                              child: Text(chatModel.name, style: const TextStyle(fontWeight: FontWeight.w700),overflow: TextOverflow.ellipsis,),
+                            width: size.width-190,
+                            child: Text(
+                              capitalizeEachWord(widget.chatModel.name),
+                              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16.5),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          Spacer(),
+                          // Spacer(),
                           Text(lastMessageTime.toLowerCase(), style: const TextStyle(color: Colors.grey, fontSize: 12)),
                         ],
                       ),
-                      SizedBox(height: 3,),
-                      Text(chatModel.lastMessage, style: const TextStyle(color: Colors.grey, fontSize: 12),overflow: TextOverflow.ellipsis),
+                      Text(
+                        decryptedMessage,
+                        style: TextStyle(color: isError ? Colors.red : Colors.grey.shade700, fontSize: 14),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -64,7 +95,6 @@ class ChatCard extends StatelessWidget {
     );
   }
 }
-
 
 String formatDate2(String date) {
   DateTime dateTime = DateTime.parse(date).toLocal();

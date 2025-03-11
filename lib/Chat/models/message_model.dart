@@ -6,6 +6,8 @@ class MessageModel {
   final String messageText;
   final String timestamp;
   final String status;
+  final String encryptedAESKey;
+  final String iv;
 
   MessageModel({
     required this.id,
@@ -15,6 +17,8 @@ class MessageModel {
     required this.messageText,
     required this.timestamp,
     required this.status,
+    required this.encryptedAESKey,
+    required this.iv
   });
 
   // Factory method to create an instance from JSON
@@ -27,11 +31,13 @@ class MessageModel {
       messageText: json['message_text']??'',
       timestamp: json['timestamp'],
       status: json['status'],
+      encryptedAESKey: json['encrypted_aes_key'],
+      iv: json['iv']
     );
   }
 
   // Convert instance to JSON
-  Map<String, dynamic> toJson() {
+  Future<Map<String, dynamic>> toJson() async {
     return {
       'id': id,
       'sender_id': senderId,
@@ -40,6 +46,8 @@ class MessageModel {
       'message_text': messageText,
       'timestamp': timestamp,
       'status': status,
+      'encrypted_aes_key': encryptedAESKey,
+      'iv': iv
     };
   }
 }

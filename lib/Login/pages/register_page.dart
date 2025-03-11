@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:pin_code_fields/pin_code_fields.dart';
+import 'package:travel_dost/Login/widgets/otpField.dart';
+import 'package:travel_dost/Login/widgets/userNameTextField.dart';
 import 'package:travel_dost/constants.dart';
 import 'dart:io';
-import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
-import '../../Components/custom_textfield.dart';
-import '../../api.dart';
 import '../../misc_functions.dart';
+import '../services/login_services.dart';
 
 class RegisterUser extends StatefulWidget {
   const RegisterUser({super.key});
@@ -77,24 +76,18 @@ class _RegisterUserState extends State<RegisterUser> {
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(color: Colors.white, width: 1.5),
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(12),
-                                          child: TextField(
-                                            controller: nameController,
-                                            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-                                            keyboardType: TextInputType.emailAddress,
-                                            decoration: InputDecoration(
-                                              border: InputBorder.none,
-                                              hintText: 'Enter your name',
-                                              hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
-                                            ),
-                                          ),
-                                        ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: TextField(
+                                      controller: nameController,
+                                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                                      keyboardType: TextInputType.emailAddress,
+                                      decoration: InputDecoration(
+                                        border: InputBorder.none,
+                                        hintText: 'Enter your name',
+                                        hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 20,),
@@ -110,40 +103,7 @@ class _RegisterUserState extends State<RegisterUser> {
                                     children: [
                                       Text('Select Gender',style:TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),),
                                       Spacer(),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 0,vertical: 6),
-                                        child: Container(
-                                          height: 36,
-                                          width: 115,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(6),
-                                            color: Colors.white,
-                                          ),
-
-                                          child: DropdownButton<String>(
-                                            alignment: Alignment.center,
-                                            borderRadius: BorderRadius.circular(10),
-                                              focusColor: Colors.black,
-                                              enableFeedback: false,
-                                              dropdownColor: Colors.white,
-                                              underline: SizedBox.shrink(),
-                                              icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.green),
-                                              value: gender,
-                                              hint: Text('Gender'),
-                                              items: ['Male','Female'].map((String val){
-                                                return DropdownMenuItem<String>(
-                                                value:val,
-                                                child:Text(val,style:TextStyle(color: Colors.green, fontSize: 13, fontWeight: FontWeight.w600),)
-                                                );
-                                              }).toList(),
-                                              onChanged: (String? val){
-                                                gender=val!;
-                                                setState(() {});
-                                              }
-                                          ),
-                                        ),
-                                      )
+                                      genderDropDown(),
                                     ],
                                   ),
                                 ),
@@ -157,27 +117,12 @@ class _RegisterUserState extends State<RegisterUser> {
                                   ),
                                   child: Row(
                                     children: [
-                                      Expanded(
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(12),
-                                          child: TextField(
-                                            controller: emailController,
-                                            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
-                                            keyboardType: TextInputType.emailAddress,
-                                            decoration: InputDecoration(
-                                              border: InputBorder.none,
-                                              hintText: 'Enter your IITK Username',
-                                              hintStyle: const TextStyle(fontSize: 13, color: Colors.white),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                      Expanded(child: UserNameTextField(userNameController: emailController)),
                                       SizedBox(width: 4,),
                                       Container(
                                           height: 36,
                                           width: 85,
                                           alignment: Alignment.center,
-                                          // padding: const EdgeInsets.symmetric(horizontal: 10),
                                           decoration: BoxDecoration(
                                             color: Colors.white,
                                             borderRadius: BorderRadius.only(topRight: Radius.circular(6), bottomRight: Radius.circular(6)),
@@ -188,28 +133,7 @@ class _RegisterUserState extends State<RegisterUser> {
                                   ),
                                 ),
                                 const SizedBox(height: 20,),
-                                if(isOTPSent) PinCodeTextField(
-                                  appContext: context,
-                                  length: 6,
-                                  keyboardType: TextInputType.number,
-                                  animationType: AnimationType.fade,
-                                  pinTheme: PinTheme(
-                                    shape: PinCodeFieldShape.box,
-                                    borderWidth: 1,
-                                    selectedBorderWidth:2,
-                                    inactiveBorderWidth: 1,
-                                    borderRadius: BorderRadius.circular(10),
-                                    fieldHeight: 50,
-                                    fieldWidth: 40,
-                                    activeFillColor: Colors.green.shade100,
-                                    selectedFillColor: Colors.green.shade50,
-                                    inactiveFillColor: Colors.green.shade100,
-                                  ),
-                                  enableActiveFill: true,
-                                  onChanged: (value) {
-                                    otp = value;
-                                  },
-                                ),
+                                if(isOTPSent) OTPField(onOTPChange: (value) {otp = value;}),
                                 if(isOTPSent) TextButton(
                                     onPressed: () async {
                                       isOTPSent = false;
@@ -350,18 +274,6 @@ class _RegisterUserState extends State<RegisterUser> {
     );
   }
 
-  void _validateInput(String value) {
-    setState(() {
-      if (value.isEmpty) {
-        _errorText = "Field cannot be empty!";
-      } else if (!value.contains('@iitk.ac.in')) {
-        _errorText = "Please enter a valid IITK email id!";
-      } else {
-        _errorText = null; // No error
-      }
-    });
-  }
-
   Future<void> handleRegister(String emailId, String name, String imageUrl, String otp) async {
     if(nameController.text.isEmpty){
       errorSnackMsg('Please enter name');
@@ -375,7 +287,7 @@ class _RegisterUserState extends State<RegisterUser> {
       isLoading=true;
     });
     if(!isOTPSent) {
-      int value = await API.sendOTP(emailId);
+      int value = await LoginServices.sendOTP(emailId);
       if(value == 200) {
         isOTPSent = true;
       }else if (value == 402) {
@@ -387,11 +299,47 @@ class _RegisterUserState extends State<RegisterUser> {
         return;
       }
       if(compressedImageFile!=null) await getImageUrl(compressedImageFile!,emailId).then((val)=>imageUrl=val);
-      await API.registerUser(emailId, name, imageUrl, otp, gender, context);
+      await LoginServices.registerUser(emailId, name, imageUrl, otp, gender, context);
     }
     isLoading=false;
     if(mounted) setState(() {});
   }
-}
 
+  Widget genderDropDown(){
+    return  Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 0,vertical: 6),
+      child: Container(
+        height: 36,
+        width: 115,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          color: Colors.white,
+        ),
+
+        child: DropdownButton<String>(
+            alignment: Alignment.center,
+            borderRadius: BorderRadius.circular(10),
+            focusColor: Colors.black,
+            enableFeedback: false,
+            dropdownColor: Colors.white,
+            underline: SizedBox.shrink(),
+            icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.green),
+            value: gender,
+            hint: Text('Gender'),
+            items: ['Male','Female'].map((String val){
+              return DropdownMenuItem<String>(
+                  value:val,
+                  child:Text(val,style:TextStyle(color: Colors.green, fontSize: 13, fontWeight: FontWeight.w600),)
+              );
+            }).toList(),
+            onChanged: (String? val){
+              gender=val!;
+              setState(() {});
+            }
+        ),
+      ),
+    );
+  }
+}
 

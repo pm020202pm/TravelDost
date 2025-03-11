@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:travel_dost/Chat/models/message_model.dart';
 import 'package:travel_dost/Components/Image_card.dart';
+import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
 import 'package:travel_dost/constants.dart';
+import 'package:travel_dost/encryption.dart';
+import 'package:travel_dost/misc_functions.dart';
 import 'package:travel_dost/socket_service.dart';
 import '../models/chat_model.dart';
 import '../services/chat_service.dart';
 import '../widgets/messageCard.dart';
+import 'chat_list_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   final ChatModel chatModel;
@@ -57,11 +61,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final data = await chatService.getChatMessages(widget.chatModel.chatId.toString(), page, limit,);
 
     if (mounted) {
+      List<MessageModel> newMessages = data.map((msg) => MessageModel.fromJson(msg)).toList();
       setState(() {
         if (data.isEmpty) {
           hasMoreMessages = false;
         } else {
-          List<MessageModel> newMessages = data.map((msg) => MessageModel.fromJson(msg)).toList();
           messages.addAll(newMessages);
           page++;
         }
@@ -71,22 +75,38 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  void sendMessage() {
+  Future<void> sendMessage() async {
     String message = messageController.text.trim();
     if (message.isNotEmpty) {
+      Map<String, String> encryptedData = await Encryption.encryptMessage(message, widget.chatModel.publicKey);
+      String encryptedMessage = encryptedData['encrypted_message']!;
+      String encryptedAESKey = encryptedData['encrypted_aes_key']!;
+      String iv = encryptedData['iv']!;
       MessageModel newMessage = MessageModel(
         id: 0,
         chatId: int.parse(widget.chatModel.chatId.toString()),
         senderId: int.parse(savedUser.id.toString()),
         receiverId: int.parse(widget.chatModel.userId.toString()),
-        messageText: message,
+        messageText: encryptedMessage,
         timestamp: DateTime.now().toIso8601String(),
         status: "sending",
+        encryptedAESKey: encryptedAESKey,
+        iv: iv,
       );
       messages.insert(0, newMessage);
-      if(mounted) setState(() {});
-      socketService.sendMessage(widget.chatModel.chatId.toString(), savedUser.id.toString(), widget.chatModel.userId.toString(), message,);
+
+      // for(int i=0;i<chats.length;i++){
+      //   if(mounted && chats[i]['id']==newMessage.chatId){
+      //     setState(() {
+      //       chats[i]['last_message'] = newMessage.messageText;
+      //     });
+      //     break;
+      //   }
+      // }
+
+      socketService.sendMessage(widget.chatModel.chatId.toString(), savedUser.id.toString(), widget.chatModel.userId.toString(), encryptedMessage, encryptedAESKey, iv);
       messageController.clear();
+      if(mounted) setState(() {});
       _scrollToBottom();
     }
   }
@@ -121,7 +141,7 @@ class _ChatScreenState extends State<ChatScreen> {
         title: Row(
           children: [
             InkWell(
-              onTap: () => Navigator.pop(context),
+              onTap: () => pushReplacementNavigator(context, DashboardPage(currIndex: 4,)),
               child: Row(
                 children: [
                   Icon(Icons.arrow_back, color: Colors.grey[800]),
@@ -197,7 +217,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: TextField(
                       controller: messageController,
                       decoration: InputDecoration(
-                        fillColor: Colors.grey[400],
+                        fillColor: Colors.grey[300],
                         filled: true,
                         hintText: "Type a message",
                         hintStyle: TextStyle(color: Colors.grey[900]),
@@ -215,7 +235,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
-                    icon: Icon(Icons.send, color: Colors.black),
+                    icon: Icon(Icons.send, color: Colors.white),
                     onPressed: sendMessage,
                   ),
                 ),

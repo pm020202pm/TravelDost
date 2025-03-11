@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:travel_dost/Home/models/othersRequestModel.dart';
+import 'package:travel_dost/Home/widgets/from_to_place.dart';
+import 'package:travel_dost/Home/widgets/leaving_at.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import 'package:travel_dost/misc_widgets.dart';
-import '../../Components/Image_card.dart';
 import '../../Components/button.dart';
-import '../../api.dart';
+import '../../Requests/services/request_services.dart';
+import 'my_request_card.dart';
 
 class UserCard extends StatefulWidget {
   const UserCard({super.key, required this.requestModel});
@@ -18,6 +20,9 @@ class _UserCardState extends State<UserCard> {
   bool isExpanded=false;
   bool isRequestedLocal=false;
   String requestStatus = 'none';
+  TextStyle style = TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500,);
+  BorderRadius borderRadius = BorderRadius.circular(15);
+
   @override
   void initState() {
     requestStatus=widget.requestModel.requestStatus;
@@ -70,96 +75,45 @@ class _UserCardState extends State<UserCard> {
   @override
   Widget build(BuildContext context) {
     Size screenSize = MediaQuery.of(context).size;
-    int requestId= widget.requestModel.request_id;
-    int senderId = widget.requestModel.sender_id;
     String date = formatDate(widget.requestModel.date);
     String time = formatTime12Hour(widget.requestModel.time);
     String senderName = widget.requestModel.senderName;
     String vehicle = widget.requestModel.vehicle;
-    String fromPlace = widget.requestModel.fromPlace;
-    String toPlace = widget.requestModel.toPlace;
-    String message = widget.requestModel.message;
-
-
+    String fromPlace = widget.requestModel.fromPlace.toUpperCase();
+    String toPlace = widget.requestModel.toPlace.toUpperCase();
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              const SizedBox(height: 70,),
-              AnimatedContainer(
-                width: screenSize.width*0.9,
-                height: (isExpanded)? 90: 0,
-                decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(20)
-                ),
-                duration: const Duration(milliseconds: 200),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text('\n\nMessage : $message'),
-                ),
-              ),
-            ],
-          ),
           Container(
               decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.shade400,
-                    blurRadius: 10,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 5.0),
-                  ),
-                ],
                   color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(20)
+                  borderRadius: borderRadius,
+                  border: Border.all(color: Colors.grey.shade400, width: 0.5)
               ),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        ShimmerNetworkImage(imageUrl: widget.requestModel.photoUrl, width: 43, height: 43, radius: 12,),
+                        ShimmerNetworkImage(imageUrl: widget.requestModel.photoUrl, width: 40, height: 40, radius: 10,),
                         SizedBox(width: 8),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(senderName.toUpperCase(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey[700]),),
-                            const SizedBox(height: 2,),
-
-                            Row(
-                              children: [
-                                Text('Leaving at ', style: const TextStyle(fontSize: 12),),
-                                Text(time, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),),
-                                Text(' on ', style: const TextStyle(fontSize: 12),),
-                                Text(date, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),),
-                              ],
-                            ),
+                            Text(capitalizeEachWord(senderName), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey[700]),),
+                            LeavingAt(time: time, date: date),
                           ],
                         ),
                         Spacer(),
-                        actionButtons(requestStatus, 36, 80)
+                        actionButtons(requestStatus, 36, 72)
                       ],
                     ),
-                    Divider(color: Colors.grey.shade300,thickness: 1, height: 15,),
-                    Row(children: [
-                      Text(fromPlace.toUpperCase(), style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),),
-                      const SizedBox(width: 5),
-                      const Icon(Icons.linear_scale, color: Colors.grey),
-                      const SizedBox(width: 5),
-                      Image.asset('assets/$vehicle.png', height: 16,),
-                      const SizedBox(width: 5),
-                      const Icon(Icons.linear_scale, color: Colors.grey),
-                      const SizedBox(width: 5),
-                      Text(toPlace.toUpperCase(), style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),),
-                      Spacer(),
-                      const SizedBox(width: 10,),
-                    ],),
+                    Divider(color: Colors.grey.shade300,thickness: 1, height: 14,),
+                    FromToPlace(boxWidth: screenSize.width-2*16-2*8-1, fromPlace: fromPlace, toPlace: toPlace, vehicle: vehicle),
                   ],
                 ),
               )
@@ -170,7 +124,7 @@ class _UserCardState extends State<UserCard> {
   }
   Future<void> handleSendRequest(int requestId, int senderId, int receiverId) async {
     showConfirmationBottomSheet(context: context, title: "Confirm the action", message: "Send travel request to ${widget.requestModel.senderName}?", onConfirm: () async {
-      int statusCode = await API.sendRequest(requestId, senderId, receiverId);
+      int statusCode = await RequestServices.sendRequest(requestId, senderId, receiverId);
       if(statusCode==200){
         requestStatus = 'pending';
         setState(() {});

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
-import 'package:travel_dost/Pending/pages/pending_tab.dart';
-import 'package:travel_dost/Pending/widgets/pendingCard.dart';
-import 'package:travel_dost/Requests/models/ReceivedRequestModel.dart';
+import 'package:travel_dost/Requests/models/RequestModel.dart';
+import 'package:travel_dost/Requests/services/request_services.dart';
 import 'package:travel_dost/misc_widgets.dart';
-import '../widgets/request_card.dart';
+import '../widgets/pendingCard.dart';
+import '../widgets/requestCard.dart';
 import '../../api.dart';
 import '../../constants.dart';
 
@@ -24,7 +23,7 @@ class _AcceptedTabState extends State<AcceptedTab> {
   }
   @override
   Widget build(BuildContext context) {
-
+    Size size = MediaQuery.of(context).size;
     return Padding(
         padding: const EdgeInsets.fromLTRB(8, 40, 8, 8),
         child: Column(
@@ -48,13 +47,13 @@ class _AcceptedTabState extends State<AcceptedTab> {
               ],
             ))
             : myReceivedRequests.isEmpty
-            ? emptyLottieAnimation(context,220,'You haven’t joined any rides yet!','Adventure awaits—why not start now? 🚀')
+            ? emptyLottieAnimation(context,size.height*0.5-100,'You haven’t joined any rides yet!','Adventure awaits—why not start now? 🚀')
             : Expanded(
               child: ListView.builder(
                   itemCount: myReceivedRequests.length,
                   itemBuilder: (context, index){
                     final request = myReceivedRequests[index];
-                    ReceivedRequestModel receivedRequestModel = ReceivedRequestModel.fromJson(request);
+                    RequestModel receivedRequestModel = RequestModel.fromJson(request);
                     if(index==myReceivedRequests.length-1) return Column(
                       children: [
                         (receivedRequestModel.requestType=='received')
@@ -73,7 +72,7 @@ class _AcceptedTabState extends State<AcceptedTab> {
     );
   }
   Future<void> handleGetMyReceivedRequests(int userId) async {
-    myReceivedRequests = await API.getMyReceivedRequests(userId);
+    myReceivedRequests = await RequestServices.getMyReceivedRequests(userId);
     isLoading = false;
     if(mounted){
       setState(() {});

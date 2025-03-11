@@ -17,7 +17,6 @@ Widget customText(String text, double fontSize, FontWeight fontWeight, Color col
 }
 Widget emptyLottieAnimation(BuildContext context, double height,String s1,String s2){
   Size size = MediaQuery.of(context).size;
-  print(size.height);
   return Center(
       child: Container(
         height: size.height-height,
@@ -25,9 +24,9 @@ Widget emptyLottieAnimation(BuildContext context, double height,String s1,String
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // SizedBox(height: 130,),
-            Lottie.asset('assets/whale.json'),
-            Text(s1),
-            Text(s2),
+            Lottie.asset('assets/whale.json', height: 200),
+            Text(s1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.grey.shade700)),
+            Text(s2, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
           ],
         ),
       )

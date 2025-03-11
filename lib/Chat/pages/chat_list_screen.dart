@@ -1,12 +1,14 @@
+
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:travel_dost/Chat/models/chat_model.dart';
 import 'package:travel_dost/constants.dart';
-import '../../misc_widgets.dart';
 import '../../socket_service.dart';
 import '../models/message_model.dart';
 import '../widgets/chatCard.dart';
 import '../services/chat_service.dart';
 
+List<dynamic> chats = [];
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({Key? key}) : super(key: key);
 
@@ -16,7 +18,7 @@ class ChatListScreen extends StatefulWidget {
 
 class _ChatListScreenState extends State<ChatListScreen> {
   final ChatService chatService = ChatService();
-  List<dynamic> chats = [];
+  // List<dynamic> chats = [];
   bool isLoading =true;
   final SocketService socketService = SocketService();
 
@@ -47,7 +49,6 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   @override
   void dispose() {
-    print('disposing chat list screen');
     socketService.socket.off("receive_message");
     socketService.disconnect();
     super.dispose();
@@ -55,6 +56,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Size size = MediaQuery.of(context).size;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 40, 8, 8),
       child: Column(
@@ -67,7 +69,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               children: [
                 SizedBox(height: 20,),
                 Text('Chats', style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800, color: Colors.grey.shade700),),
-                Text('Chat, connect, and travel together!', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey.shade600),),
+                Text('Chats are end to end encrypted!', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey.shade600),),
               ],
             ),
           ),
@@ -79,13 +81,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ],
           ))
               : chats.isEmpty
-              ? emptyLottieAnimation(context,230,'No chats to display!','')
+              ? emptyLottieAnimation(context,size.height*0.5-100,'No chats to display! ','End to End Encryption! 🔒')
               : Expanded(
             child: ListView.builder(
               itemCount: chats.length,
               itemBuilder: (context, index) {
                 final chat = chats[index];
                 ChatModel chatModel = ChatModel.fromJson(chat);
+                print(chatModel.iv);
                 return ChatCard(chatModel: chatModel);
               },
             ),
@@ -94,6 +97,23 @@ class _ChatListScreenState extends State<ChatListScreen> {
       ),
     );
   }
+}
+
+Widget emptyLottieAnimation(BuildContext context, double height,String s1,String s2){
+  Size size = MediaQuery.of(context).size;
+  return Center(
+      child: Container(
+        height: size.height-height,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Lottie.asset('assets/chats.json', height: 200),
+            Text(s1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.grey.shade700)),
+            Text(s2, style: TextStyle(fontSize: 10, color: Colors.grey.shade600)),
+          ],
+        ),
+      )
+  );
 }
 
 

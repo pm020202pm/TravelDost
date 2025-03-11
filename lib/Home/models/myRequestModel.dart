@@ -6,6 +6,7 @@ class MyRequestModel{
   String vehicle;
   String fromPlace;
   String toPlace;
+  List<dynamic> fromCoordinates;
   String message;
   MyRequestModel({
     required this.request_id,
@@ -15,9 +16,11 @@ class MyRequestModel{
     required this.fromPlace,
     required this.toPlace,
     required this.message,
+    required this.fromCoordinates,
   });
 
   factory MyRequestModel.fromJson(Map<String, dynamic> json){
+    print(json);
     return MyRequestModel(
       request_id: json['request_id']??-1,
       date: json['date']??DateTime.now().toString(),
@@ -26,6 +29,7 @@ class MyRequestModel{
       fromPlace: json['from_place']??'',
       toPlace: json['to_place']??'',
       message: json['message']??'',
+      fromCoordinates: json['fromcoordinate']??[26,82],
     );
   }
 }

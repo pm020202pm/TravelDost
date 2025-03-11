@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:travel_dost/api.dart';
 import '../../../constants.dart';
+import '../../Login/services/login_services.dart';
+import '../../misc_functions.dart';
 
 class ChatService {
   Future<List<dynamic>> getUserChats(String userId) async {
@@ -32,5 +34,36 @@ class ChatService {
     } else {
       return [];
     }
+  }
+
+  static Future<dynamic> createChat(String user1Id, String user2Id) async {
+    dynamic resData = {};
+    String url = '$apiBaseUrl/chat/chats';
+    Map<String, dynamic> data = {
+      'user1Id' : user1Id,
+      'user2Id' : user2Id
+    };
+    try{
+      final res = await http.post(
+          Uri.parse(url),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode(data)
+      );
+      if(res.statusCode == 200){
+        resData = jsonDecode(res.body);
+      }
+      else if(res.statusCode == 400){
+        errorSnackMsg('Error opening chat');
+      }
+      else{
+        errorSnackMsg('Server error');
+      }
+    } catch (e) {
+      errorSnackMsg('Server error');
+    }
+    return resData;
   }
 }

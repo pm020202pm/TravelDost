@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:travel_dost/Components/Image_card.dart';
+import 'package:travel_dost/Components/my_icon_button.dart';
 import 'package:travel_dost/Home/models/myRequestModel.dart';
+import 'package:travel_dost/Home/widgets/from_to_place.dart';
+import 'package:travel_dost/Home/widgets/leaving_at.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_widgets.dart';
-import '../../api.dart';
+import '../../Requests/services/request_services.dart';
 import '../../misc_functions.dart';
 import '../pages/create_request_page.dart';
 
@@ -17,11 +19,15 @@ class MyRequestCard extends StatefulWidget {
 
 class _MyRequestCardState extends State<MyRequestCard> {
   bool isDeleted = false;
+  TextStyle style = TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500,);
+  BoxDecoration boxDecoration = BoxDecoration(
+      color: Colors.grey[200],
+      borderRadius: BorderRadius.circular(15)
+  );
 
   @override
   Widget build(BuildContext context) {
     Size screenSize = MediaQuery.of(context).size;
-    String imageUrl = '${savedUser.photoUrl}&t=${DateTime.now().millisecondsSinceEpoch}';
 
     if(widget.isLoading){
       return Padding(
@@ -29,10 +35,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
         child: Container(
           alignment: Alignment.center,
           height: 55,
-          decoration: BoxDecoration(
-              color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(12)
-          ),
+          decoration:boxDecoration,
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -59,10 +62,7 @@ class _MyRequestCardState extends State<MyRequestCard> {
           child: Container(
             alignment: Alignment.center,
             height: 55,
-            decoration: BoxDecoration(
-                color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(12)
-            ),
+            decoration: boxDecoration,
             child: const Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -74,57 +74,39 @@ class _MyRequestCardState extends State<MyRequestCard> {
         ),
       );
     }
+    String imageUrl = '${savedUser.photoUrl}&t=${DateTime.now().millisecondsSinceEpoch}';
     String time = formatTime12Hour(widget.myRequestModel.time);
     String date = formatDate(widget.myRequestModel.date);
+    String fromPlace = widget.myRequestModel.fromPlace.toUpperCase();
+    String toPlace = widget.myRequestModel.toPlace.toUpperCase();
+    String vehicle = widget.myRequestModel.vehicle;
+
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.only(left: 8, right: 8),
       child: Container(
         padding: const EdgeInsets.all(8),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: Colors.grey[200],
-        ),
+        decoration: boxDecoration,
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            ShimmerNetworkImage(imageUrl: imageUrl, width: 45, height: 45, radius: 10),
-            SizedBox(
-              width: screenSize.width-16-8-50-8-44-8-16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Leaving at $time on $date', style: const TextStyle(fontSize: 12),),
-                  Row(children: [
-                    Text(widget.myRequestModel.fromPlace.toUpperCase(), style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),),
-                    const SizedBox(width: 5,),
-                    const Icon(Icons.linear_scale, color: Colors.grey),
-                    const SizedBox(width: 5,),
-                    Image.asset('assets/${widget.myRequestModel.vehicle}.png', height: 16,),
-                    const SizedBox(width: 5,),
-                    const Icon(Icons.linear_scale, color: Colors.grey),
-                    const SizedBox(width: 5,),
-                    Text(widget.myRequestModel.toPlace.toUpperCase(), style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),),
-                  ],),
-                ],
-              ),
+            ShimmerNetworkImage(imageUrl: imageUrl, width: 40, height: 40, radius: 10),
+            SizedBox(width: 5),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LeavingAt(time: time, date: date),
+                FromToPlace(boxWidth: screenSize.width-131, fromPlace: fromPlace, toPlace: toPlace, vehicle: vehicle, padding: 110),
+              ],
             ),
-            Container(
-              alignment: Alignment.center,
-              height: 45,
-              width: 45,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: Colors.red[100],
-              ),
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                alignment: Alignment.center,
-                icon: Icon(Icons.delete_forever_outlined, color: Colors.red[800],),
-                onPressed: () async {
-                  await handleDeleteCard(widget.myRequestModel.request_id);
-                  },
-              ),
+            MyIconButton(
+                buttonBgColor: Colors.red[100],
+                onPressed: () async {await handleDeleteCard(widget.myRequestModel.request_id);},
+                iconSize: 22,
+                height: 38,
+                width: 38,
+                borderRadius: 20,
+                icon: Icons.delete,
+                iconColor: Colors.red[800],
             ),
           ],
         ),
@@ -134,12 +116,12 @@ class _MyRequestCardState extends State<MyRequestCard> {
 
   Future<void> handleDeleteCard(int requestId) async {
     showConfirmationBottomSheet(context: context, title: "Confirm the action", message: "Are you sure to delete?", onConfirm: () async {
-      int statusCode  = await API.deleteRequest(requestId);
+      int statusCode  = await RequestServices.deleteRequest(requestId);
       if(statusCode==200){
         isDeleted =true;
         setState(() {});
       }
     });
-
   }
 }
+

@@ -1,13 +1,10 @@
-
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Login/pages/login_page.dart';
 import 'package:travel_dost/Profile/pages/feedback_page.dart';
 import 'package:travel_dost/misc_functions.dart';
 import 'package:travel_dost/misc_widgets.dart';
-import '../../Components/button.dart';
 import '../../constants.dart';
 import '../widgets/dataTile1.dart';
 import '../widgets/dataTile2.dart';
@@ -24,22 +21,9 @@ class _AboutPageState extends State<AboutPage>{
   File? compressedImageFile;
   bool isFeedbackExpanded = false;
   bool isUploading = false;
-  String version = 'v1.3.7';
+  String version = 'v1.5.0';
 
-  // Future<void> deleteFCM() async {
-  //   try {
-  //     var querySnapshot = await FirebaseFirestore.instance.collection('fcm').where('uid', isEqualTo: userUid).limit(1).get();
-  //     if (querySnapshot.docs.isNotEmpty) {
-  //       var bookDocument = querySnapshot.docs.first;
-  //       await bookDocument.reference.delete();
-  //       print('FCM DELETED SUCCESSFULLY');
-  //     }else {
-  //       print('CAN NOT DELETE FCM');
-  //     }
-  //   } catch (e) {
-  //     print('CAN NOT FIND DOC TO DELETE FCM');
-  //   }
-  // }
+
   void _onTap() {
       showConfirmationBottomSheet(context: context, title: "Are you sure to log-out?", message: "", onConfirm: () {
         logout();
@@ -64,9 +48,7 @@ class _AboutPageState extends State<AboutPage>{
 
   @override
   Widget build(BuildContext context) {
-    Size screenSize = MediaQuery.of(context).size;
     String imageUrl = '${savedUser.photoUrl}&t=${DateTime.now().millisecondsSinceEpoch}';
-    print(savedUser.photoUrl);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 90, 16, 16),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [

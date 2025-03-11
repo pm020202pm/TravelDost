@@ -1,0 +1,2 @@
+C:/Users/pm020/Desktop/travel_dost/android/app/.cxx/RelWithDebInfo/6x3c5j36/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/pm020/Desktop/travel_dost/android/app/.cxx/RelWithDebInfo/6x3c5j36/arm64-v8a/CMakeFiles/rebuild_cache.dir

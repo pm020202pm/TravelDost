@@ -10,7 +10,6 @@ class OthersRequestModel{
   String vehicle;
   String fromPlace;
   String toPlace;
-  String message;
   String photoUrl;
   String requestStatus;
   OthersRequestModel({
@@ -22,7 +21,6 @@ class OthersRequestModel{
     required this.vehicle,
     required this.fromPlace,
     required this.toPlace,
-    required this.message,
     required this.photoUrl,
     required this.requestStatus
   });
@@ -37,7 +35,6 @@ class OthersRequestModel{
       vehicle: json['vehicle']??'Car',
       fromPlace: json['from_place']??'from_place',
       toPlace: json['to_place']??'to_place',
-      message: json['message']??'',
       photoUrl: json['photo_url']??defaultImageUrl,
       requestStatus: json['request_status']??'none'
     );

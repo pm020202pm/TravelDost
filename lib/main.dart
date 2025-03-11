@@ -1,18 +1,23 @@
 
+import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Dashboard/pages/dashboard_page.dart';
+import 'package:travel_dost/Login/services/login_services.dart';
 import 'package:travel_dost/firebase_options.dart';
 import 'Login/pages/login_page.dart';
 import 'Login/pages/register_page.dart';
 import 'Login/models/UserModel.dart';
 import 'constants.dart';
 import 'misc_functions.dart';
+import 'package:http/http.dart' as http;
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
@@ -37,6 +42,7 @@ Future<void> main() async {
   final InitializationSettings initializationSettings = InitializationSettings(android: initializationSettingsAndroid);
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);
   setupFirebaseMessaging();
+  await dotenv.load(fileName: ".env"); // Load .env file
   runApp(const MyApp());
 }
 
@@ -60,6 +66,8 @@ class _MyAppState extends State<MyApp> {
     }
     return isLoggedIn;
   }
+
+
 
   void checkForUpdates() async {
     try {
@@ -93,9 +101,11 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     checkForUpdates();
     getFCMToken();
+
     checkLoginState().then((value) => setState(() {
       isLogin = value;
     }));
+
     super.initState();
   }
   @override
@@ -111,7 +121,6 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      // home: isLogin? ChatListScreen(userId: savedUser.id.toString()): const LoginPage(),
       home: isLogin? DashboardPage(): const LoginPage(),
     );
   }

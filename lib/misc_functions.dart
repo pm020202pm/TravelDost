@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +16,7 @@ import 'constants.dart';
 import 'main.dart';
 import 'misc_widgets.dart';
 import 'package:http/http.dart' as http;
+
 Future<void> pushNavigator(BuildContext context, Widget page) async {
   await Navigator.push(context, MaterialPageRoute(builder: (context) => page));
 }
@@ -63,12 +63,9 @@ void successSnackMsg(String message) {
 }
 
 String capitalizeEachWord(String text) {
-  return text
-      .split(' ') // Split by spaces
-      .map((word) => word.isNotEmpty
+  return text.split(' ').map((word) => word.isNotEmpty
       ? word[0].toUpperCase() + word.substring(1).toLowerCase()
-      : '') // Capitalize first letter & lowercase rest
-      .join(' '); // Join back into a string
+      : '').join(' '); // Join back into a string
 }
 Future<void> saveLoginState(UserModel user, String token) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -249,3 +246,23 @@ void showConfirmationBottomSheet({required BuildContext context, required String
     },
   );
 }
+
+
+
+
+
+
+// Future<void> deleteFCM() async {
+//   try {
+//     var querySnapshot = await FirebaseFirestore.instance.collection('fcm').where('uid', isEqualTo: userUid).limit(1).get();
+//     if (querySnapshot.docs.isNotEmpty) {
+//       var bookDocument = querySnapshot.docs.first;
+//       await bookDocument.reference.delete();
+//       print('FCM DELETED SUCCESSFULLY');
+//     }else {
+//       print('CAN NOT DELETE FCM');
+//     }
+//   } catch (e) {
+//     print('CAN NOT FIND DOC TO DELETE FCM');
+//   }
+// }
