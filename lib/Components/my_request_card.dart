@@ -95,7 +95,6 @@ class _MyRequestCardState extends State<MyRequestCard> {
     detailsController.clear();
     getDocumentIdByFieldValue();
     Navigator.pushReplacementNamed(context, '/homepage');
-    // Navigator.pushReplacementNamed(context, '');
   }
 
   @override
@@ -410,51 +409,6 @@ class _MyRequestCardState extends State<MyRequestCard> {
                                   }); },
                                 ),
                               ),
-                              // Row(
-                              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              //   children: [
-                              //     Container(
-                              //       height: 50,
-                              //       color: Colors.blue,
-                              //       width: screenSize.width*0.533,
-                              //       child: Column(
-                              //         crossAxisAlignment: CrossAxisAlignment.start,
-                              //         children: [
-                              //           const SizedBox(height: 4,),
-                              //           Text('Leaving at $time on $date', style: const TextStyle(fontSize: 12),),
-                              //           Row(children: [
-                              //             Text(fromPlace.toUpperCase(), style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),),
-                              //             const SizedBox(width: 5,),
-                              //             const Icon(Icons.linear_scale, color: Colors.grey),
-                              //             const SizedBox(width: 5,),
-                              //             Image.asset('assets/$vehicle.png', height: 16,),
-                              //             const SizedBox(width: 5,),
-                              //             const Icon(Icons.linear_scale, color: Colors.grey),
-                              //             const SizedBox(width: 5,),
-                              //             Text(toPlace.toUpperCase(), style: TextStyle(fontSize: 11, color: Colors.grey[600], fontWeight: FontWeight.w500),),
-                              //           ],),
-                              //         ],
-                              //       ),
-                              //     ),
-                              //     Container(
-                              //       alignment: Alignment.center,
-                              //       height: 44,
-                              //       width: 44,
-                              //       decoration: BoxDecoration(
-                              //         borderRadius: BorderRadius.circular(13),
-                              //         color: Colors.red[100],
-                              //       ),
-                              //       child: IconButton(
-                              //         padding: EdgeInsets.zero,
-                              //         alignment: Alignment.center,
-                              //         icon: Icon(Icons.delete_forever_outlined, color: Colors.red[800],),
-                              //         onPressed: () { deleteCard(deleteID);
-                              //         setState(() {
-                              //           name='';
-                              //         }); },
-                              //       ),
-                              //     )
-                              // ]),
                             ],
                           ),
                         ),

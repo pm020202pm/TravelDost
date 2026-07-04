@@ -61,8 +61,6 @@ class _RegisterUserState extends State<RegisterUser> {
       });
       print("FILENAME ${compressedImage.path}");
     }
-
-
   }
 
   ////GET IMAGE URL
