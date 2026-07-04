@@ -3,21 +3,22 @@ import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart' as http;
 import 'package:travel_dost/constants.dart';
 import '../../Dashboard/pages/dashboard_page.dart';
+import '../../api.dart';
 import '../../misc_functions.dart';
 import '../models/UserModel.dart';
 
-String apiBaseUrl = "http://206.1.53.40:3000/api";
-String SOCKET_URL = 'http://206.1.53.40:3000';
+// String apiBaseUrl = "http://206.1.53.40:3000/api";
+// String SOCKET_URL = 'http://206.1.53.40:3000';
 // String apiBaseUrl = "http://192.168.115.199:3000/api";
-String requestOtpUrl = '$apiBaseUrl/auth/requestotp';
-String loginUrl = '$apiBaseUrl/auth/login';
-String registerUrl = '$apiBaseUrl/auth/register';
+String requestOtpUrl = '${API.apiBaseUrl}/auth/requestotp';
+String loginUrl = '${API.apiBaseUrl}/auth/login';
+String registerUrl = '${API.apiBaseUrl}/auth/register';
 
 class LoginServices{
   static Future<int> checkUserExists(String emailId) async {
     try{
       final response = await http.get(
-        Uri.parse('$apiBaseUrl/auth/isUserExist?email=$emailId'),
+        Uri.parse('${API.apiBaseUrl}/auth/isUserExist?email=$emailId'),
         headers: {
           'Content-Type': 'application/json',
         },
@@ -32,6 +33,7 @@ class LoginServices{
       return 402;
     }
     try {
+      print("request: $registerUrl");
       final response = await http.post(
         Uri.parse(requestOtpUrl),
         headers: {

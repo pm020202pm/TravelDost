@@ -12,6 +12,7 @@ import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import '../../Login/services/login_services.dart';
 import '../../Requests/services/request_services.dart';
+import '../../api.dart';
 import '../../encryption.dart';
 import '../../misc_widgets.dart';
 import '../widgets/top_bar.dart';
@@ -472,7 +473,7 @@ class _HomePageState extends State<HomePage> {
               (1000);
       List coordinates = myRequestModel.fromCoordinates;
       String url =
-          '$apiBaseUrl/getSuggestions/$userId?timestamp=$myTimestampInSeconds&fromLat=${coordinates[0]}&fromLon=${coordinates[1]}';
+          '${API.apiBaseUrl}/getSuggestions/$userId?timestamp=$myTimestampInSeconds&fromLat=${coordinates[0]}&fromLon=${coordinates[1]}';
       try {
         final res = await http.get(Uri.parse(url), headers: <String, String>{
           'Authorization': 'Bearer $token',

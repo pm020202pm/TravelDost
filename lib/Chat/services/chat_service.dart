@@ -8,7 +8,7 @@ import '../../misc_functions.dart';
 class ChatService {
   Future<List<dynamic>> getUserChats(String userId) async {
     final response = await http.get(
-        Uri.parse('$apiBaseUrl/chat/chats/$userId'),
+        Uri.parse('${API.apiBaseUrl}/chat/chats/$userId'),
         headers: {
           'Authorization': 'Bearer $token',
         }
@@ -23,7 +23,7 @@ class ChatService {
 
   Future<List<dynamic>> getChatMessages(String chatId, int page, int limit) async {
     final response = await http.get(
-        Uri.parse('$apiBaseUrl/chat/messages/$chatId?page=$page&limit=$limit'),
+        Uri.parse('${API.apiBaseUrl}/chat/messages/$chatId?page=$page&limit=$limit'),
         headers: {
         'Authorization': 'Bearer $token',
         }
@@ -38,7 +38,7 @@ class ChatService {
 
   static Future<dynamic> createChat(String user1Id, String user2Id) async {
     dynamic resData = {};
-    String url = '$apiBaseUrl/chat/chats';
+    String url = '${API.apiBaseUrl}/chat/chats';
     Map<String, dynamic> data = {
       'user1Id' : user1Id,
       'user2Id' : user2Id

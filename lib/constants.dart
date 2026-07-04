@@ -40,7 +40,6 @@ String formatDateWithMonthInWords(DateTime date) {
   return formatter.format(date);
 }
 
-
 Future<void> getUserImageUrlAndName() async {
   QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('register').where('uid', isEqualTo: userUid).get();
   if (snapshot.size > 0) {
