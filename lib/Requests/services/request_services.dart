@@ -3,13 +3,14 @@ import 'package:http/http.dart' as http;
 import 'package:travel_dost/constants.dart';
 import '../../Home/models/myRequestModel.dart';
 import '../../Login/services/login_services.dart';
+import '../../api.dart';
 import '../../misc_functions.dart';
 
 
-String createRequestUrl = '$apiBaseUrl/createRequest';
-String deleteRequestUrl = '$apiBaseUrl/deleteRequest';
-String sendRequestUrl = '$apiBaseUrl/sendRequest';
-String cancelRequestUrl = '$apiBaseUrl/cancelRequest';
+String createRequestUrl = '${API.apiBaseUrl}/createRequest';
+String deleteRequestUrl = '${API.apiBaseUrl}/deleteRequest';
+String sendRequestUrl = '${API.apiBaseUrl}/sendRequest';
+String cancelRequestUrl = '${API.apiBaseUrl}/cancelRequest';
 
 class RequestServices{
   static Future<int> createRequest(int userId, String travelTime, String travelDate, String vehicle, String fromPlace, String toPlace, String msg,List<String> visibility, List<String> genderVisibility,List<double> fromCoordinate,List<double> toCoordinate) async {
@@ -154,7 +155,7 @@ class RequestServices{
 
   static Future<MyRequestModel> getMyCreatedRequest(int userId) async {
     MyRequestModel myRequestModel = MyRequestModel(request_id: -1, time: '', date: '', fromPlace: '', vehicle: '', toPlace: '', message: '', fromCoordinates: [26,82]);
-    String url = '$apiBaseUrl/getMyRequest/$userId';
+    String url = '${API.apiBaseUrl}/getMyRequest/$userId';
     try{
       final res = await http.get(
           Uri.parse(url),
@@ -176,7 +177,7 @@ class RequestServices{
 
   static Future<List<dynamic>> getMyReceivedRequests(int userId) async {
     List<dynamic> myReceivedRequests = [];
-    String url = '$apiBaseUrl/getMySentOrReceivedRequests/$userId';
+    String url = '${API.apiBaseUrl}/getMySentOrReceivedRequests/$userId';
     try{
       final res = await http.get(
           Uri.parse(url),
@@ -197,7 +198,7 @@ class RequestServices{
 
   static Future<List<dynamic>> getMySentRequests(int userId) async {
     List<dynamic> mySentRequests=[];
-    String url = '$apiBaseUrl/getMySentRequests/$userId';
+    String url = '${API.apiBaseUrl}/getMySentRequests/$userId';
     try{
       final res = await http.get(
           Uri.parse(url),
@@ -218,7 +219,7 @@ class RequestServices{
 
   static Future<List<dynamic>> getAllRequests(int userId,String searchQuery, int limit, int page, String group) async {
     List<dynamic> allRequests=[];
-    String url = '$apiBaseUrl/getRequests/$userId?search=$searchQuery&limit=$limit&page=$page&group=$group';
+    String url = '${API.apiBaseUrl}/getRequests/$userId?search=$searchQuery&limit=$limit&page=$page&group=$group';
     try{
       final res = await http.get(
           Uri.parse(url),
@@ -238,7 +239,7 @@ class RequestServices{
   }
 
   static Future<int> approveRequest(int requestId, int senderId, int receiverId) async {
-    String url = '$apiBaseUrl/approveRequest';
+    String url = '${API.apiBaseUrl}/approveRequest';
     Map<String, dynamic> data = {
       'request_id' : requestId,
       'sender_id' : receiverId,
@@ -273,7 +274,7 @@ class RequestServices{
   }
 
   static Future<int> denyRequest(int requestId, int senderId, int receiverId) async {
-    String url = '$apiBaseUrl/denyRequest';
+    String url = '${API.apiBaseUrl}/denyRequest';
     Map<String, dynamic> data = {
       'request_id' : requestId,
       'sender_id' : receiverId,

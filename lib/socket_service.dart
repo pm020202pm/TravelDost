@@ -1,12 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:travel_dost/api.dart';
 import 'package:travel_dost/encryption.dart';
 import 'Login/services/login_services.dart';
 
 class SocketService {
   late IO.Socket socket;
   void connect(String userId) {
-    socket = IO.io(SOCKET_URL, IO.OptionBuilder()
+    socket = IO.io(API.SOCKET_URL, IO.OptionBuilder()
         .setTransports(['websocket'])
         .disableAutoConnect()
         .setQuery({'userId': userId})

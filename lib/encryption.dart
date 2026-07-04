@@ -14,6 +14,8 @@ import 'package:pointycastle/random/fortuna_random.dart';
 import 'package:travel_dost/constants.dart';
 import '../../Login/services/login_services.dart';
 import 'package:http/http.dart' as http;
+
+import 'api.dart';
 class Encryption{
 
   static Future<void> generateAndStoreKeys() async {
@@ -85,7 +87,7 @@ $dataBase64
 
   static Future<void> uploadPublicKeyToServer(String publicKey, int userId) async {
     final response = await http.post(
-      Uri.parse('$apiBaseUrl/updatePublicToken'),
+      Uri.parse('${API.apiBaseUrl}/updatePublicToken'),
       headers: {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
