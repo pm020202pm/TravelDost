@@ -3,7 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import 'package:travel_dost/Login/models/UserModel.dart';
+import 'package:travel_dost/Login/models/user_model.dart';
 import 'package:flutter/material.dart';
 
 late String userUid;

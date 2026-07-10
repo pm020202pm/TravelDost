@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:travel_dost/Login/pages/register_page.dart';
 import 'package:travel_dost/Login/services/login_services.dart';
-import 'package:travel_dost/Login/widgets/userNameTextField.dart';
+import 'package:travel_dost/Login/widgets/user_name_text_field.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import '../../Components/button.dart';
-import '../widgets/otpField.dart';
+import '../widgets/otp_field.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});

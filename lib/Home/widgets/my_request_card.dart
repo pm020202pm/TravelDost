@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travel_dost/Components/my_icon_button.dart';
-import 'package:travel_dost/Home/models/myRequestModel.dart';
+import 'package:travel_dost/Home/models/my_request_model.dart';
 import 'package:travel_dost/Home/widgets/from_to_place.dart';
 import 'package:travel_dost/Home/widgets/leaving_at.dart';
 import 'package:travel_dost/constants.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:travel_dost/Home/pages/home_page.dart';
-import '../../Chat/pages/chat_list_screen.dart';
+import '../../Chat/pages/chat_list_page.dart';
 import '../../constants.dart';
 import '../../Profile/pages/profile_tab.dart';
 import '../../Requests/pages/request_tab.dart';
@@ -35,7 +35,7 @@ class _DashboardPageState extends State<DashboardPage> {
           ? const AcceptedTab()
           : (index == 3)
           ? const AboutPage()
-          : ChatListScreen(),
+          : ChatListPage(),
 
       floatingActionButton: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -8,10 +9,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:lottie/lottie.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'Login/models/UserModel.dart';
+import 'Login/models/user_model.dart';
 import 'constants.dart';
 import 'main.dart';
 import 'misc_widgets.dart';
@@ -69,18 +71,12 @@ String capitalizeEachWord(String text) {
 }
 Future<void> saveLoginState(UserModel user, String token) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  await prefs.setString('user_id', user.id.toString());
-  await prefs.setString('name', user.name);
-  await prefs.setString('email', user.email);
-  await prefs.setString('photo_url', user.photoUrl);
-  await prefs.setBool('isLoggedIn', true);
   await prefs.setString('token', token);
-  await prefs.setString('gender', user.gender);
+  await prefs.setString('saved_user', jsonEncode(user.toJson()));
 }
 
 Future<String?> getFCMToken() async {
   FirebaseMessaging messaging = FirebaseMessaging.instance;
-  // Request permission (necessary for iOS)
   NotificationSettings settings = await messaging.requestPermission(alert: true, badge: true, sound: true);
   if (settings.authorizationStatus == AuthorizationStatus.authorized) {
     String? token = await messaging.getToken();
@@ -247,22 +243,19 @@ void showConfirmationBottomSheet({required BuildContext context, required String
   );
 }
 
-
-
-
-
-
-// Future<void> deleteFCM() async {
-//   try {
-//     var querySnapshot = await FirebaseFirestore.instance.collection('fcm').where('uid', isEqualTo: userUid).limit(1).get();
-//     if (querySnapshot.docs.isNotEmpty) {
-//       var bookDocument = querySnapshot.docs.first;
-//       await bookDocument.reference.delete();
-//       print('FCM DELETED SUCCESSFULLY');
-//     }else {
-//       print('CAN NOT DELETE FCM');
-//     }
-//   } catch (e) {
-//     print('CAN NOT FIND DOC TO DELETE FCM');
-//   }
-// }
+Widget emptyLottieAnimation(BuildContext context, double height,String s1,String s2){
+  Size size = MediaQuery.of(context).size;
+  return Center(
+      child: Container(
+        height: size.height-height,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Lottie.asset('assets/chats.json', height: 200),
+            Text(s1, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.grey.shade700)),
+            Text(s2, style: TextStyle(fontSize: 10, color: Colors.grey.shade600)),
+          ],
+        ),
+      )
+  );
+}

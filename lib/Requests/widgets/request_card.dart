@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:travel_dost/Chat/services/chat_service.dart';
-import 'package:travel_dost/Requests/models/RequestModel.dart';
+import 'package:travel_dost/Requests/models/request_model.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_widgets.dart';
+import 'package:travel_dost/socket_service.dart';
 import '../../Chat/models/chat_model.dart';
-import '../../Chat/pages/chat_screen.dart';
+import '../../Chat/pages/chat_page.dart';
 import '../../Components/button.dart';
 import '../../Components/my_icon_button.dart';
 import '../../api.dart';
@@ -135,7 +136,7 @@ class _RequestCardState extends State<RequestCard> {
     setState(() {});
     if(data['chat']==null || data['chat']=={}) return;
     ChatModel chatModel = ChatModel.fromJson(data['chat']);
-    pushNavigator(context, ChatScreen(chatModel: chatModel));
+    pushNavigator(context, ChatPage(chat: chatModel));
   }
 
   Widget chatButton(){

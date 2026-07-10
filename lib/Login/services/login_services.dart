@@ -5,7 +5,7 @@ import 'package:travel_dost/constants.dart';
 import '../../Dashboard/pages/dashboard_page.dart';
 import '../../api.dart';
 import '../../misc_functions.dart';
-import '../models/UserModel.dart';
+import '../models/user_model.dart';
 
 // String apiBaseUrl = "http://206.1.53.40:3000/api";
 // String SOCKET_URL = 'http://206.1.53.40:3000';

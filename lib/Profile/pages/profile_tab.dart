@@ -1,13 +1,14 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travel_dost/Login/pages/login_page.dart';
 import 'package:travel_dost/Profile/pages/feedback_page.dart';
 import 'package:travel_dost/misc_functions.dart';
 import 'package:travel_dost/misc_widgets.dart';
 import '../../constants.dart';
-import '../widgets/dataTile1.dart';
-import '../widgets/dataTile2.dart';
+import '../widgets/data_tile1.dart';
+import '../widgets/data_tile2.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({Key? key}) : super(key: key);
@@ -34,12 +35,9 @@ class _AboutPageState extends State<AboutPage>{
   void logout() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.remove('user_id');
-      await prefs.remove('name');
-      await prefs.remove('email');
-      await prefs.remove('photo_url');
-      await prefs.remove('isLoggedIn');
-      await prefs.remove('gender');
+      final secureStorage = FlutterSecureStorage();
+      await prefs.clear();
+      await secureStorage.delete(key: 'private_key');
       pushReplacementNavigator(context, const LoginPage()).then((val)=>successSnackMsg("Logged out successfully"));
     } catch (e) {
       print('Error during logout: $e');

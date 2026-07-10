@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:travel_dost/Login/widgets/otpField.dart';
-import 'package:travel_dost/Login/widgets/userNameTextField.dart';
+import 'package:travel_dost/Login/widgets/otp_field.dart';
+import 'package:travel_dost/Login/widgets/user_name_text_field.dart';
 import 'package:travel_dost/constants.dart';
 import 'dart:io';
 import '../../Components/button.dart';

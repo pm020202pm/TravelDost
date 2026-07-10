@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:travel_dost/Requests/models/RequestModel.dart';
+import 'package:travel_dost/Requests/models/request_model.dart';
 import 'package:travel_dost/Requests/services/request_services.dart';
 import 'package:travel_dost/misc_widgets.dart';
-import '../widgets/pendingCard.dart';
-import '../widgets/requestCard.dart';
+import '../widgets/pending_card.dart';
+import '../widgets/request_card.dart';
 import '../../api.dart';
 import '../../constants.dart';
 

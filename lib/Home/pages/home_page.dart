@@ -5,11 +5,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:travel_dost/Home/pages/create_request_page.dart';
 import 'package:travel_dost/Home/widgets/batches_chips.dart';
 import 'package:travel_dost/Home/widgets/user_card.dart';
-import 'package:travel_dost/Home/models/othersRequestModel.dart';
+import 'package:travel_dost/Home/models/others_request_model.dart';
 import 'package:travel_dost/Home/widgets/my_request_card.dart';
-import 'package:travel_dost/Home/models/myRequestModel.dart';
+import 'package:travel_dost/Home/models/my_request_model.dart';
 import 'package:travel_dost/constants.dart';
-import 'package:travel_dost/misc_functions.dart';
+import 'package:travel_dost/misc_functions.dart' hide emptyLottieAnimation;
 import '../../Login/services/login_services.dart';
 import '../../Requests/services/request_services.dart';
 import '../../api.dart';
@@ -52,17 +52,18 @@ class _HomePageState extends State<HomePage> {
   int timePlaceFilteredRequestsCount = 0;
 
   Future<void> checkPrivateKey() async {
-    try {
-      final secureStorage = FlutterSecureStorage();
-      key = await secureStorage.read(key: 'private_key') ?? '';
-      // await secureStorage.delete(key: 'private_key');
-      if (key == '') {
-        print('no private key');
-        Encryption.generateAndStoreKeys();
-      }
-    } catch (e) {
-      print(e);
-    }
+    // await Encryption.generateAndStoreKeys();
+    // try {
+    //   final secureStorage = FlutterSecureStorage();
+    //   key = await secureStorage.read(key: 'private_key') ?? '';
+    //   // await secureStorage.delete(key: 'private_key');
+    //   if (key == '') {
+    //     print('no private key');
+    //     Encryption.generateAndStoreKeys();
+    //   }
+    // } catch (e) {
+    //   print(e);
+    // }
   }
 
   @override
@@ -71,6 +72,7 @@ class _HomePageState extends State<HomePage> {
     handleGetMyCreatedRequest(savedUser.id);
     handleGetAllRequests(savedUser.id, '', groupValue, reset: true);
     checkPrivateKey();
+    Encryption.loadPrivateKeyOnAppStart();
     _scrollController.addListener(_scrollListener);
   }
 

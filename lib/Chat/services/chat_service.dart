@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:travel_dost/Chat/models/chat_model.dart';
+import 'package:travel_dost/Chat/models/message_model.dart';
 import 'package:travel_dost/api.dart';
 import '../../../constants.dart';
 import '../../Login/services/login_services.dart';
 import '../../misc_functions.dart';
 
 class ChatService {
-  Future<List<dynamic>> getUserChats(String userId) async {
+  Future<List<ChatModel>> getUserChats(String userId) async {
     final response = await http.get(
         Uri.parse('${API.apiBaseUrl}/chat/chats/$userId'),
         headers: {
@@ -15,13 +17,14 @@ class ChatService {
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      final data = jsonDecode(response.body) as List;
+      return data.map((chat) => ChatModel.fromJson(chat)).toList();
     } else {
       return [];
     }
   }
 
-  Future<List<dynamic>> getChatMessages(String chatId, int page, int limit) async {
+  Future<List<MessageModel>> getChatMessages(String chatId, int page, int limit) async {
     final response = await http.get(
         Uri.parse('${API.apiBaseUrl}/chat/messages/$chatId?page=$page&limit=$limit'),
         headers: {
@@ -30,7 +33,8 @@ class ChatService {
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      final data = jsonDecode(response.body) as List;
+      return data.map((message) => MessageModel.fromJson(message)).toList();
     } else {
       return [];
     }

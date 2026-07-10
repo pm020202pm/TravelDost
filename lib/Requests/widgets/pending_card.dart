@@ -1,13 +1,14 @@
 
 import 'package:flutter/material.dart';
-import 'package:travel_dost/Chat/pages/chat_screen.dart';
+import 'package:travel_dost/Chat/pages/chat_page.dart';
 import 'package:travel_dost/Chat/services/chat_service.dart';
-import 'package:travel_dost/Requests/models/RequestModel.dart';
+import 'package:travel_dost/Requests/models/request_model.dart';
 import 'package:travel_dost/constants.dart';
 import 'package:travel_dost/misc_functions.dart';
 import 'package:travel_dost/misc_widgets.dart';
 import '../../Chat/models/chat_model.dart';
 import '../../api.dart';
+import '../../socket_service.dart';
 import '../services/request_services.dart';
 
 class PendingCard extends StatefulWidget {
@@ -131,7 +132,7 @@ class _PendingCardState extends State<PendingCard> {
     setState(() {});
     if(data['chat']==null || data['chat']=={}) return;
     ChatModel chatModel = ChatModel.fromJson(data['chat']);
-    pushNavigator(context, ChatScreen(chatModel: chatModel));
+    pushNavigator(context, ChatPage(chat: chatModel));
   }
 
   Widget chatButton(){

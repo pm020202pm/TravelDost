@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:travel_dost/constants.dart';
-import '../../Home/models/myRequestModel.dart';
+import '../../Home/models/my_request_model.dart';
 import '../../Login/services/login_services.dart';
 import '../../api.dart';
 import '../../misc_functions.dart';

@@ -1,91 +1,48 @@
-
 import 'dart:convert';
-import 'package:encrypt/encrypt.dart';
-import 'package:flutter/services.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:pointycastle/api.dart';
-import 'package:pointycastle/asn1/primitives/asn1_integer.dart';
-import 'package:pointycastle/asn1/primitives/asn1_sequence.dart';
-import 'package:pointycastle/asymmetric/api.dart' as crypto;
-import 'package:pointycastle/asymmetric/api.dart';
-import 'package:pointycastle/key_generators/api.dart';
-import 'package:pointycastle/key_generators/rsa_key_generator.dart';
-import 'package:pointycastle/random/fortuna_random.dart';
+import 'package:http/http.dart' as http;
+import 'package:travel_dost/Chat/models/encrypted_data.dart';
+import 'package:travel_dost/Chat/models/message_model.dart';
+
+// Ensure these imports point to your actual local files
 import 'package:travel_dost/constants.dart';
 import '../../Login/services/login_services.dart';
-import 'package:http/http.dart' as http;
-
 import 'api.dart';
-class Encryption{
 
+class Encryption {
+  // Replaces your old global 'key' variable. Stores the private key in memory.
+  static String myPrivateKeyBase64 = '';
+
+  static final _keyExchangeAlgorithm = X25519();
+  static final _encryptionAlgorithm = AesGcm.with256bits();
+  static final secureStorage = FlutterSecureStorage();
+
+  /// 1. Generates Keys, stores the private key locally, and uploads the public key
   static Future<void> generateAndStoreKeys() async {
-    final secureStorage = FlutterSecureStorage();
-    final keyGen = RSAKeyGenerator()
-      ..init(ParametersWithRandom(
-        RSAKeyGeneratorParameters(BigInt.parse('65537'), 2048, 64),
-        _secureRandom(),
-      ));
+    final keyPair = await _keyExchangeAlgorithm.newKeyPair();
 
-    final pair = keyGen.generateKeyPair();
-    final privateKey = pair.privateKey as crypto.RSAPrivateKey;
-    final publicKey = pair.publicKey as crypto.RSAPublicKey;
-    // Convert keys to PEM format
-    final privateKeyPem = _encodePrivateKeyToPem(privateKey);
-    final publicKeyPem = _encodePublicKeyToPem(publicKey);
+    // Extract raw bytes
+    final privateKeyBytes = await keyPair.extractPrivateKeyBytes();
+    final publicKey = await keyPair.extractPublicKey();
 
-    print("Keys generated successfully!");
-    print(privateKeyPem);
-    print(publicKeyPem);
-    key = privateKeyPem;
-    await secureStorage.write(key: 'private_key', value: privateKeyPem);
-    await uploadPublicKeyToServer(publicKeyPem,savedUser.id);
-  }
-  /// Generate a secure random number generator
-  static FortunaRandom _secureRandom() {
-    final secureRandom = FortunaRandom();
-    final seedSource = List<int>.generate(32, (i) => i);
-    secureRandom.seed(KeyParameter(Uint8List.fromList(seedSource)));
-    return secureRandom;
+    // Convert to Base64 for easy storage and transmission (No more PEM formatting!)
+    final privateKeyBase64 = base64Encode(privateKeyBytes);
+    final publicKeyBase64 = base64Encode(publicKey.bytes);
+
+    print("ECC Keys generated successfully!");
+
+    // Store in memory and secure storage
+    myPrivateKeyBase64 = privateKeyBase64;
+    await secureStorage.write(key: 'private_key', value: privateKeyBase64);
+
+    // Upload to your server using your existing logic
+    await uploadPublicKeyToServer(publicKeyBase64, savedUser.id);
   }
 
-  static String _encodePrivateKeyToPem(crypto.RSAPrivateKey privateKey) {
-    final asn1Sequence = ASN1Sequence();
-    asn1Sequence.add(ASN1Integer(BigInt.from(0))); // Version
-    asn1Sequence.add(ASN1Integer(privateKey.n!));
-    asn1Sequence.add(ASN1Integer(privateKey.exponent!));
-    asn1Sequence.add(ASN1Integer(privateKey.privateExponent!));
-    asn1Sequence.add(ASN1Integer(privateKey.p!));
-    asn1Sequence.add(ASN1Integer(privateKey.q!));
-
-    // ✅ Encode the ASN1 sequence before converting to Base64
-    final encodedBytes = asn1Sequence.encode();
-
-    // ✅ Ensure encodedBytes is not null before encoding
-    final dataBase64 = base64.encode(encodedBytes);
-
-    return """-----BEGIN RSA PRIVATE KEY-----
-$dataBase64
------END RSA PRIVATE KEY-----""";
-  }
-
-  /// Convert RSA public key to PEM format
-  static String _encodePublicKeyToPem(crypto.RSAPublicKey publicKey) {
-    final asn1Sequence = ASN1Sequence();
-    asn1Sequence.add(ASN1Integer(publicKey.n!));
-    asn1Sequence.add(ASN1Integer(publicKey.exponent!));
-
-    // ✅ Encode the ASN1 sequence
-    final encodedBytes = asn1Sequence.encode();
-
-    // ✅ Ensure encodedBytes is not null before encoding
-    final dataBase64 = base64.encode(encodedBytes);
-
-    return """-----BEGIN RSA PUBLIC KEY-----
-$dataBase64
------END RSA PUBLIC KEY-----""";
-  }
-
-  static Future<void> uploadPublicKeyToServer(String publicKey, int userId) async {
+  /// 2. Uploads the public key to your API
+  static Future<void> uploadPublicKeyToServer(
+      String publicKey, int userId) async {
     final response = await http.post(
       Uri.parse('${API.apiBaseUrl}/updatePublicToken'),
       headers: {
@@ -102,45 +59,154 @@ $dataBase64
     }
   }
 
-  static Future<Map<String, String>> encryptMessage(String message, String recipientPublicKey) async {
-    print(recipientPublicKey);
-    final aesKey = Key.fromSecureRandom(32);
-    final iv = IV.fromLength(16);
-    final aesEncrypter = Encrypter(AES(aesKey));
-    final encryptedMessage = aesEncrypter.encrypt(message, iv: iv);
-    final convertedKey = convertPKCS8ToPKCS1(recipientPublicKey);
-    final rsaEncrypter = Encrypter(RSA(publicKey: RSAKeyParser().parse(convertedKey) as RSAPublicKey));
-    final encryptedAESKey = rsaEncrypter.encrypt(aesKey.base64);
-    return {
-      'encrypted_message': encryptedMessage.base64,
-      'encrypted_aes_key': encryptedAESKey.base64,
-      'iv': iv.base64,
-    };
+  /// 3. Encrypts a message to send to another user
+  static Future<EncryptionData> encryptMessage(
+      String message, String recipientPublicKeyBase64) async {
+    if (myPrivateKeyBase64.isEmpty)
+      throw Exception('Private key not found in memory');
+    print(
+        "Encrypting message for recipient with public key: $recipientPublicKeyBase64");
+    // Reconstruct our private keypair from memory
+    final myKeyPair = SimpleKeyPairData(base64Decode(myPrivateKeyBase64),
+        type: KeyPairType.x25519,
+        publicKey: SimplePublicKey(
+          base64Decode(recipientPublicKeyBase64),
+          type: KeyPairType.x25519,
+        ));
+
+    // Parse recipient's public key
+    final remotePublicKey = SimplePublicKey(
+      base64Decode(recipientPublicKeyBase64),
+      type: KeyPairType.x25519,
+    );
+
+    // Derive the shared secret on the fly using ECDH
+    final sharedSecret = await _keyExchangeAlgorithm.sharedSecretKey(
+      keyPair: myKeyPair,
+      remotePublicKey: remotePublicKey,
+    );
+
+    // Encrypt the payload using AES-GCM
+    final messageBytes = utf8.encode(message);
+    final secretBox = await _encryptionAlgorithm.encrypt(
+      messageBytes,
+      secretKey: sharedSecret,
+    );
+
+    // Note: We return 'mac' instead of 'encrypted_aes_key'
+    return EncryptionData.fromJson({
+      'encrypted_message': base64Encode(secretBox.cipherText),
+      'decrypted_message': message,
+      'iv': base64Encode(secretBox.nonce),
+      'mac': base64Encode(secretBox.mac.bytes),
+    });
   }
 
-  static Future<String> decryptMessage(String encryptedAESKey, String encryptedMessage, String ivBase64) async {
-    if (key == '') throw Exception('Private key not found');
-    final rsaDecrypter = Encrypter(RSA(privateKey: RSAKeyParser().parse(key) as RSAPrivateKey));
-    final aesKey = rsaDecrypter.decrypt64(encryptedAESKey);
-    final iv = IV.fromBase64(ivBase64);
-    final aesEncrypter = Encrypter(AES(Key.fromBase64(aesKey)));
-    final decryptedMessage = aesEncrypter.decrypt64(encryptedMessage, iv: iv);
-    return decryptedMessage;
+  /// 4. Decrypts an incoming message
+  static Future<String> decryptMessage(
+      {required String senderPublicKeyBase64,
+      required EncryptionData encryptedData}) async {
+    if (myPrivateKeyBase64.isEmpty)
+      throw Exception('Private key not found in memory');
+    // Reconstruct our private keypair from memory
+    final myKeyPair = SimpleKeyPairData(base64Decode(myPrivateKeyBase64),
+        type: KeyPairType.x25519,
+        publicKey: SimplePublicKey(
+          base64Decode(senderPublicKeyBase64),
+          type: KeyPairType.x25519,
+        ));
+
+    // Parse sender's public key
+    final remotePublicKey = SimplePublicKey(
+      base64Decode(senderPublicKeyBase64),
+      type: KeyPairType.x25519,
+    );
+
+    // Derive the identical shared secret
+    final sharedSecret = await _keyExchangeAlgorithm.sharedSecretKey(
+      keyPair: myKeyPair,
+      remotePublicKey: remotePublicKey,
+    );
+
+    // Reconstruct the encrypted box from the incoming network data
+    final secretBox = SecretBox(
+      base64Decode(encryptedData.encryptedMessage),
+      nonce: base64Decode(encryptedData.iv),
+      mac: Mac(base64Decode(encryptedData.mac)),
+    );
+
+    // Decrypt
+    final decryptedBytes = await _encryptionAlgorithm.decrypt(
+      secretBox,
+      secretKey: sharedSecret,
+    );
+
+    return utf8.decode(decryptedBytes);
   }
 
-  static String convertPKCS8ToPKCS1(String pkcs8Key) {
-    return pkcs8Key
-        .replaceAll("-----BEGIN PUBLIC KEY-----", "-----BEGIN RSA PUBLIC KEY-----")
-        .replaceAll("-----END PUBLIC KEY-----", "-----END RSA PUBLIC KEY-----");
+  static Future<void> multiDecryptMessage(
+      {required String senderPublicKeyBase64,
+      required List<MessageModel> msgList}) async {
+    if (myPrivateKeyBase64.isEmpty)
+      throw Exception('Private key not found in memory');
+
+    // Reconstruct our private keypair from memory
+    final myKeyPair = SimpleKeyPairData(base64Decode(myPrivateKeyBase64),
+        type: KeyPairType.x25519,
+        publicKey: SimplePublicKey(
+          base64Decode(senderPublicKeyBase64),
+          type: KeyPairType.x25519,
+        ));
+
+    // Parse sender's public key
+    final remotePublicKey = SimplePublicKey(
+      base64Decode(senderPublicKeyBase64),
+      type: KeyPairType.x25519,
+    );
+
+    // Derive the identical shared secret
+    final sharedSecret = await _keyExchangeAlgorithm.sharedSecretKey(
+      keyPair: myKeyPair,
+      remotePublicKey: remotePublicKey,
+    );
+
+    // FIXED: Use a standard for-loop with an index
+    for (int i = 0; i < msgList.length; i++) {
+      final msg = msgList[i];
+
+      final decryptedMessage = await constructSecretBoxGetMessage(
+          encryptedData: msg.encryptedData, sharedSecret: sharedSecret);
+
+      EncryptionData updatedEncryptedData =
+          msg.encryptedData.copyWith(decryptedMessage: decryptedMessage);
+
+      // Actually update the element at the specific index in the list
+      msgList[i] = msg.copyWith(encryptedData: updatedEncryptedData);
+    }
   }
 
-  static String convertPKCS1ToPKCS8(String pkcs1Key) {
-    return pkcs1Key
-        .replaceAll("-----BEGIN RSA PUBLIC KEY-----","-----BEGIN PUBLIC KEY-----")
-        .replaceAll("-----END RSA PUBLIC KEY-----","-----END PUBLIC KEY-----");
+  static Future<String> constructSecretBoxGetMessage(
+      {required EncryptionData encryptedData,
+      required SecretKey sharedSecret}) async {
+    final secretBox = SecretBox(
+      base64Decode(encryptedData.encryptedMessage),
+      nonce: base64Decode(encryptedData.iv),
+      mac: Mac(base64Decode(encryptedData.mac)),
+    );
+
+    // Decrypt
+    final decryptedBytes = await _encryptionAlgorithm.decrypt(
+      secretBox,
+      secretKey: sharedSecret,
+    );
+    return utf8.decode(decryptedBytes);
   }
 
-
-
-
+  /// Utility function to load the key into memory when the app starts
+  static Future<void> loadPrivateKeyOnAppStart() async {
+    final storedKey = await secureStorage.read(key: 'private_key');
+    if (storedKey != null) {
+      myPrivateKeyBase64 = storedKey;
+    }
+  }
 }
